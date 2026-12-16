@@ -621,8 +621,8 @@
           <input type="text" id="fbUrlInput" placeholder="https://macroscan-pro-default-rtdb.asia-southeast1.firebasedatabase.app" />
         </div>
         <div style="margin-bottom:10px;">
-          <label class="field-label">รหัสซิงก์ส่วนตัว (Secret Key • ขั้นต่ำ 8 ตัวอักษร)</label>
-          <input type="text" id="fbSecretInput" placeholder="เช่น armal-macro-26" />
+          <label class="field-label">รหัสซิงก์ส่วนตัว (Secret Key • ตั้งแต่ 4 ตัวอักษรขึ้นไป)</label>
+          <input type="text" id="fbSecretInput" placeholder="เช่น 2549 หรือ armal-macro-26" />
         </div>
         <label class="row" style="font-size:12px;color:var(--muted);margin-bottom:12px;cursor:pointer;">
           <input type="checkbox" id="includeKeyInLink" checked style="width:auto;" />
@@ -724,6 +724,7 @@
       let html5Qr = null;
       let fbSource = null;
       let fbPushTimer = null;
+      let fbPollTimer = null;
       let applyingRemote = false;
       let toastTimer = null;
 
@@ -1165,10 +1166,9 @@
       function getRulesJson() {
         return JSON.stringify({
           rules: {
-            '.read': false,
-            '.write': false,
-            gym_tracker: { '$key': { '.read': '$key.length >= 8', '.write': '$key.length >= 8' } },
-            macroscan: { '$key': { '.read': '$key.length >= 8', '.write': '$key.length >= 8' } }
+            macroscan: { '$key': { '.read': '$key.length >= 4', '.write': '$key.length >= 4' } },
+            users: { '$key': { '.read': '$key.length >= 4', '.write': '$key.length >= 4' } },
+            gym: { '$key': { '.read': '$key.length >= 4', '.write': '$key.length >= 4' } }
           }
         }, null, 2);
       }
@@ -1257,8 +1257,8 @@
             showToast('กรุณากรอก Database URL และรหัสซิงก์ให้ครบ');
             return;
           }
-          if (fbCfg.secretKey.length < 8) {
-            showToast('รหัสซิงก์ส่วนตัวต้องยาวอย่างน้อย 8 ตัวอักษรครับ');
+          if (fbCfg.secretKey.length < 4) {
+            showToast('รหัสซิงก์ส่วนตัวต้องยาวอย่างน้อย 4 ตัวอักษรครับ');
             return;
           }
           safeSetLS(FB_KEY, JSON.stringify(fbCfg));
@@ -1268,6 +1268,7 @@
         if (!ep) { setSyncUI('offline', 'ยังไม่เชื่อมต่อ Firebase (บันทึกในเครื่อง)'); return; }
 
         if (fbSource) { try { fbSource.close(); } catch (e) {} fbSource = null; }
+        clearInterval(fbPollTimer);
 
         try {
           const res = await fetch(ep, { headers: { 'Accept': 'application/json' } });
@@ -1292,6 +1293,19 @@
             });
             fbSource.onerror = () => setSyncUI('error', 'ขาดการเชื่อมต่อชั่วคราว กำลังเชื่อมต่อใหม่...');
           } catch (sseErr) {}
+
+          fbPollTimer = setInterval(async () => {
+            if (!getFbEndpoint()) return;
+            try {
+              const r = await fetch(getFbEndpoint(), { headers: { 'Accept': 'application/json' } });
+              if (!r.ok) return;
+              const latest = await r.json();
+              if (latest && latest.updatedBy !== CLIENT_ID && (!state.updatedAt || (latest.updatedAt && latest.updatedAt > state.updatedAt))) {
+                applyRemote(latest);
+                setSyncUI('online', 'อัปเดตจากอีกเครื่อง ' + new Date().toLocaleTimeString('th-TH'));
+              }
+            } catch (e) {}
+          }, 5000);
         } catch (err) {
           setSyncUI('error', 'เชื่อมต่อไม่สำเร็จ (' + err.message + ') — ตรวจสอบ Rules หรือรหัสซิงก์');
           if (fromUser) showToast('เชื่อมต่อไม่สำเร็จ (' + err.message + ')');
@@ -1655,6 +1669,7 @@
         $('connectFbBtn').addEventListener('click', () => connectFirebase(true));
         $('disconnectFbBtn').addEventListener('click', () => {
           if (fbSource) { try { fbSource.close(); } catch (e) {} fbSource = null; }
+          clearInterval(fbPollTimer);
           fbCfg = { url: '', secretKey: '' };
           safeSetLS(FB_KEY, JSON.stringify(fbCfg));
           renderSettings();
@@ -1664,8 +1679,8 @@
         $('copySyncLinkBtn').addEventListener('click', () => {
           const url = $('fbUrlInput').value.trim().replace(/\/+$/, '');
           const secretKey = $('fbSecretInput').value.trim();
-          if (!url || secretKey.length < 8) {
-            showToast('กรุณากรอก Database URL และรหัสซิงก์อย่างน้อย 8 ตัวอักษรก่อนครับ');
+          if (!url || secretKey.length < 4) {
+            showToast('กรุณากรอก Database URL และรหัสซิงก์อย่างน้อย 4 ตัวอักษรก่อนครับ');
             return;
           }
           const payload = { url: url, secretKey: secretKey };
