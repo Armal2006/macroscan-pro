@@ -2,689 +2,706 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>MacroScan Pro • AI สแกนอาหาร บาร์โค้ด &amp; นับโปรตีน</title>
-  <meta name="theme-color" content="#0b1120" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="MacroScan Pro" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/html5-qrcode" defer></script>
   <style>
     :root {
       --bg: #0b1120;
       --card: #111827;
-      --card2: #182235;
-      --border: rgba(255, 255, 255, 0.08);
-      --border2: rgba(255, 255, 255, 0.15);
+      --card2: #162032;
+      --border: #1e293b;
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --dim: #64748b;
       --sky: #38bdf8;
-      --sky-bg: rgba(56, 189, 248, 0.14);
-      --sky-bd: rgba(56, 189, 248, 0.4);
       --em: #10b981;
-      --em-bg: rgba(16, 185, 129, 0.14);
-      --em-bd: rgba(16, 185, 129, 0.4);
       --amb: #f59e0b;
-      --amb-bg: rgba(245, 158, 11, 0.14);
+      --pink: #f472b6;
       --rose: #f43f5e;
-      --rose-bg: rgba(244, 63, 94, 0.14);
-      --rose-bd: rgba(244, 63, 94, 0.4);
-      --safe-t: env(safe-area-inset-top, 0px);
-      --safe-b: env(safe-area-inset-bottom, 0px);
+      --radius: 16px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; padding: 0; background: var(--bg); color: var(--text);
-      font-family: "Prompt", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 14.5px; line-height: 1.45; min-height: 100vh;
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: 'Noto Sans Thai', 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 15px; line-height: 1.5;
+      overflow-x: hidden;
     }
-    body { padding-bottom: calc(84px + var(--safe-b)); }
+    button, input, select, textarea {
+      font-family: inherit; color: inherit;
+    }
     .hidden { display: none !important; }
-    .wrap { max-width: 520px; margin: 0 auto; padding: 0 14px; }
-    .flex { display: flex; }
-    .col { display: flex; flex-direction: column; }
-    .aic { align-items: center; }
-    .jcb { justify-content: space-between; }
-    .jcc { justify-content: center; }
-    .fw { flex-wrap: wrap; }
-    .g1 { gap: 6px; }
-    .g2 { gap: 10px; }
-    .g3 { gap: 14px; }
-    .w100 { width: 100%; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .xs { font-size: 12px; }
-    .sm { font-size: 13.5px; }
-    .lg { font-size: 17px; }
-    .xl { font-size: 22px; }
-    .b { font-weight: 700; }
-    .sb { font-weight: 600; }
-    .muted { color: var(--muted); }
-    .dim { color: var(--dim); }
-    .trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
     /* Header */
     .topbar {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border); padding-top: var(--safe-t);
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
     }
-    .topbar-in {
-      max-width: 520px; margin: 0 auto; padding: 11px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    .topbar-inner {
+      max-width: 680px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .brand { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+    .brand {
+      font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+      letter-spacing: -0.01em;
+    }
+    .brand span.accent { color: var(--sky); }
     .sync-pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
-      border-radius: 999px; font-size: 11.5px; font-weight: 600;
-      border: 1px solid var(--border2); background: var(--card2); color: var(--muted); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--card2); color: var(--muted);
     }
-    .sync-pill.online { background: var(--em-bg); border-color: var(--em-bd); color: var(--em); }
-    .sync-pill.error { background: var(--rose-bg); border-color: var(--rose-bd); color: #fda4af; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .sync-pill.online { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.12); color: var(--em); }
+    .sync-pill.error { border-color: rgba(244, 63, 94, 0.4); background: rgba(244, 63, 94, 0.12); color: var(--rose); }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 
-    /* Date Bar */
-    .datebar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0 8px; }
-    .icon-btn {
-      min-width: 38px; min-height: 36px; border-radius: 11px; background: var(--card);
-      border: 1px solid var(--border); color: var(--text); font-weight: 700;
-      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    /* Container */
+    .container {
+      max-width: 680px; margin: 0 auto;
+      padding: 14px 14px 96px;
     }
 
-    /* Cards & Controls */
+    /* Date bar */
+    .date-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 8px 10px; margin-bottom: 14px;
+    }
+    .date-btn {
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card2); color: var(--text); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 14px;
+    }
+    .date-btn:active { transform: scale(0.95); }
+    .date-label { font-weight: 600; font-size: 14px; text-align: center; cursor: pointer; }
+
+    /* Cards & Typography */
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 15px; margin-bottom: 12px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
     }
     .card2 {
-      background: var(--card2); border: 1px solid var(--border2); border-radius: 14px; padding: 12px;
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px;
     }
-    button { font-family: inherit; border: none; outline: none; cursor: pointer; }
+    .card-title {
+      font-size: 16px; font-weight: 700; margin: 0 0 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .subtext { font-size: 12px; color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Flex & Grid */
+    .row { display: flex; align-items: center; gap: 8px; }
+    .between { justify-content: space-between; }
+    .wrap { flex-wrap: wrap; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 420px) {
+      .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      min-height: 43px; padding: 9px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 600;
-      transition: transform 0.1s ease, opacity 0.15s ease;
+      padding: 11px 14px; border-radius: 12px; border: 1px solid transparent;
+      font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.15s;
+      text-decoration: none;
     }
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-sm { min-height: 34px; padding: 5px 10px; border-radius: 9px; font-size: 12px; }
-    .btn-sky { background: var(--sky); color: #04131c; }
-    .btn-em { background: var(--em); color: #031911; }
-    .btn-grad { background: linear-gradient(135deg, #38bdf8, #10b981); color: #031518; font-weight: 700; }
-    .btn-sec { background: var(--card2); color: var(--text); border: 1px solid var(--border2); }
-    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
-    .btn-rose { background: var(--rose-bg); color: #fda4af; border: 1px solid var(--rose-bd); }
+    .btn-w { width: 100%; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+    .btn-sky { background: var(--sky); color: #0b1120; }
+    .btn-em { background: var(--em); color: #06281e; }
+    .btn-grad { background: linear-gradient(135deg, var(--sky), var(--em)); color: #06202b; }
+    .btn-sec { background: var(--card2); border-color: var(--border); color: var(--text); }
+    .btn-ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+    .btn-rose { background: rgba(244, 63, 94, 0.15); border-color: rgba(244, 63, 94, 0.35); color: #fda4af; }
 
-    input[type="text"], input[type="number"], input[type="password"], input[type="url"], select, textarea {
-      font-family: inherit; font-size: 14.5px; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border2); border-radius: 11px; padding: 9px 12px; width: 100%; outline: none;
+    /* Quick Action Buttons */
+    .qa-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      padding: 12px 8px; border-radius: 14px;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .qa-btn:hover { border-color: var(--sky); }
+    .qa-btn:active { transform: scale(0.96); }
+    .qa-icon { font-size: 20px; line-height: 1; }
+
+    /* Inputs */
+    label.field-label {
+      display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px;
+    }
+    input[type="text"], input[type="number"], input[type="password"], select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: #0b1120; border: 1px solid var(--border); color: var(--text);
+      font-size: 14px; outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--sky); }
-    .badge {
-      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
-      border-radius: 8px; font-size: 11.5px; font-weight: 600;
-    }
-    .b-sky { background: var(--sky-bg); color: var(--sky); }
-    .b-em { background: var(--em-bg); color: var(--em); }
-    .b-amb { background: var(--amb-bg); color: var(--amb); }
-    .b-rose { background: var(--rose-bg); color: #fda4af; }
-    .b-slate { background: rgba(148, 163, 184, 0.14); color: var(--muted); }
+    textarea { resize: vertical; min-height: 64px; }
 
-    /* Ring & Bars */
-    .ring-wrap { position: relative; width: 128px; height: 128px; flex-shrink: 0; }
-    .ring-mid {
+    /* Calorie Ring & Macro Bars */
+    .cal-hero {
+      display: flex; align-items: center; gap: 18px; margin-bottom: 16px;
+    }
+    .ring-wrap { position: relative; width: 116px; height: 116px; flex-shrink: 0; }
+    .ring-center {
       position: absolute; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; text-align: center;
     }
-    .track { width: 100%; height: 7px; background: var(--bg); border-radius: 999px; overflow: hidden; margin-top: 5px; }
-    .fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .ring-num { font-size: 22px; font-weight: 700; line-height: 1.1; }
+    .ring-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .cal-stats { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .stat-line { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .macro-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .bar-track {
+      width: 100%; height: 7px; border-radius: 999px; background: #1e293b; overflow: hidden; margin-top: 5px;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
 
-    /* Quick Actions & Chips */
-    .qa-btn {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 11px 6px; color: var(--text); display: flex; flex-direction: column;
-      align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600;
+    /* Preset Chips */
+    .preset-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .preset-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--card2); border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 10px 6px 12px; font-size: 12px; font-weight: 500;
     }
-    .qa-btn:active { border-color: var(--sky); transform: scale(0.96); }
-    .chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; scrollbar-width: none; }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip {
-      flex: 0 0 auto; max-width: 210px; background: var(--card2); border: 1px solid var(--border2);
-      border-radius: 13px; padding: 8px 11px; color: var(--text); text-align: left;
-      display: flex; align-items: center; gap: 8px;
+    .preset-add { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .preset-del {
+      width: 18px; height: 18px; border-radius: 50%; border: none;
+      background: rgba(148, 163, 184, 0.16); color: var(--muted);
+      cursor: pointer; font-size: 11px; display: inline-flex; align-items: center; justify-content: center;
     }
-    .chip-del {
-      background: transparent; color: var(--dim); font-size: 12px; padding: 2px 5px; border-radius: 6px;
-    }
-    .chip-del:hover { color: #fda4af; background: var(--rose-bg); }
+    .preset-del:hover { background: rgba(244, 63, 94, 0.3); color: #fff; }
 
-    /* Sub-tabs & Upload */
-    .subtabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 5px; margin-bottom: 12px;
+    /* Food Log Items */
+    .log-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; background: var(--card2);
+      border: 1px solid var(--border); margin-bottom: 8px;
     }
-    .subtab {
-      min-height: 36px; border-radius: 10px; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600;
+    .log-item:last-child { margin-bottom: 0; }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 6px;
+      font-size: 11px; font-weight: 600;
     }
-    .subtab.active { background: var(--sky-bg); color: var(--sky); border: 1px solid var(--sky-bd); }
-    .dropzone {
-      border: 1.5px dashed var(--border2); border-radius: 14px; background: var(--bg);
-      padding: 18px 12px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center;
+    .b-sky { background: rgba(56, 189, 248, 0.15); color: var(--sky); }
+    .b-em { background: rgba(16, 185, 129, 0.15); color: var(--em); }
+    .b-amb { background: rgba(245, 158, 11, 0.15); color: var(--amb); }
+    .b-pink { background: rgba(244, 114, 182, 0.15); color: var(--pink); }
+
+    /* Image Preview */
+    .preview-wrap { position: relative; margin: 10px 0; }
+    .preview-img {
+      width: 100%; max-height: 260px; object-fit: cover;
+      border-radius: 12px; border: 1px solid var(--border); display: block;
     }
-    .preview-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; }
-    .meal-row {
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
-      padding: 9px 0; border-bottom: 1px solid var(--border);
+    .remove-img-btn {
+      position: absolute; top: 8px; right: 8px;
+      background: rgba(11, 17, 32, 0.85); color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.45); border-radius: 8px;
+      padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .meal-row:last-child { border-bottom: none; padding-bottom: 0; }
-    #barcodeReader { width: 100%; border-radius: 12px; overflow: hidden; background: #000; }
-    .codebox {
-      background: #060a12; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; font-size: 11.5px; color: #cbd5e1; overflow-x: auto; white-space: pre; margin-top: 8px;
-    }
+
+    /* Status Box & Code Box */
     .status-box {
-      margin-top: 10px; padding: 9px 11px; border-radius: 10px; font-size: 12px;
-      background: var(--bg); border: 1px solid var(--border2); word-break: break-word;
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      font-size: 12px; border: 1px solid var(--border); background: var(--card2);
+      word-break: break-word;
+    }
+    .status-box.ok { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.1); color: #6ee7b7; }
+    .status-box.err { border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.1); color: #fda4af; }
+    .codebox {
+      background: #070b14; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; font-size: 11px; overflow-x: auto; color: #cbd5e1; margin: 8px 0 0;
     }
 
-    /* Bottom Nav */
-    .bnav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
       background: rgba(11, 17, 32, 0.96); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border); padding-bottom: var(--safe-b);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
     }
-    .bnav-in { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .nav-inner {
+      max-width: 680px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    }
     .nav-btn {
-      background: transparent; color: var(--dim); padding: 8px 4px; min-height: 58px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-      font-size: 11.5px; font-weight: 600; position: relative;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 6px 4px; border: none; background: transparent; color: var(--muted);
+      font-size: 11px; font-weight: 600; cursor: pointer; border-radius: 10px;
     }
-    .nav-btn.active { color: var(--sky); }
-    .nav-btn.active::before {
-      content: ""; position: absolute; top: 0; left: 22%; right: 22%; height: 3px;
-      border-radius: 0 0 4px 4px; background: var(--sky);
+    .nav-btn.active { color: var(--sky); background: rgba(56, 189, 248, 0.1); }
+    .nav-icon { font-size: 18px; line-height: 1.1; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 70;
+      background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 420px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 18px; padding: 18px;
     }
 
-    /* Modal & Toast */
-    .modal-bg {
-      position: fixed; inset: 0; z-index: 80; background: rgba(4, 7, 13, 0.8);
-      backdrop-filter: blur(5px); display: flex; align-items: flex-end; justify-content: center;
-    }
-    @media (min-width: 560px) { .modal-bg { align-items: center; padding: 16px; } }
-    .modal-box {
-      width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto;
-      background: var(--card); border: 1px solid var(--border2); border-radius: 20px 20px 0 0;
-      padding: 18px 16px calc(20px + var(--safe-b));
-    }
-    @media (min-width: 560px) { .modal-box { border-radius: 18px; padding: 20px; } }
+    /* Toast */
     .toast {
-      position: fixed; top: calc(66px + var(--safe-t)); left: 50%;
-      transform: translateX(-50%) translateY(-12px); z-index: 100;
-      background: var(--card2); border: 1px solid var(--em); color: #fff;
-      padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 500;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); opacity: 0; pointer-events: none;
-      transition: all 0.2s ease; max-width: 92vw; text-align: center;
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-16px);
+      z-index: 90; max-width: 92vw;
+      background: #0f172a; color: var(--text);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all 0.22s ease;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    #barcodeReader { width: 100%; border-radius: 12px; overflow: hidden; }
   </style>
 </head>
 <body>
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
 
-  <!-- TOP STICKY HEADER -->
+  <!-- Top Sticky Header -->
   <header class="topbar">
-    <div class="topbar-in">
-      <div class="brand">🥗 MacroScan <span style="color: var(--sky);">Pro</span></div>
-      <button id="syncPill" class="sync-pill" type="button">
-        <span class="dot"></span>
-        <span id="syncPillText">ออฟไลน์</span>
-      </button>
+    <div class="topbar-inner">
+      <div class="brand">🥗 MacroScan <span class="accent">Pro</span></div>
+      <div id="headerSyncPill" class="sync-pill">
+        <span class="sync-dot"></span>
+        <span id="headerSyncText">ออฟไลน์</span>
+      </div>
     </div>
   </header>
 
-  <main class="wrap">
-    <!-- DATE SWITCHER -->
-    <div class="datebar">
-      <button id="prevDateBtn" class="icon-btn" type="button" aria-label="วันก่อนหน้า">◀</button>
-      <div class="flex aic g2" style="min-width: 0;">
-        <span id="dateLabel" class="sm b trunc">วันนี้</span>
-        <button id="todayBtn" class="btn btn-sm btn-sky hidden" style="min-height: 26px; padding: 2px 8px;" type="button">วันนี้</button>
-      </div>
-      <button id="nextDateBtn" class="icon-btn" type="button" aria-label="วันถัดไป">▶</button>
-    </div>
-
-    <!-- ==================== TAB 1: วันนี้ ==================== -->
+  <main class="container">
+    <!-- ==================== TAB 1: วันนี้ (DASHBOARD) ==================== -->
     <section id="tab-today">
+      <div class="date-bar">
+        <button id="prevDateBtn" class="date-btn" type="button" aria-label="วันก่อนหน้า">◀</button>
+        <div id="dateLabel" class="date-label" title="แตะเพื่อกลับวันนี้">วันนี้</div>
+        <button id="nextDateBtn" class="date-btn" type="button" aria-label="วันถัดไป">▶</button>
+      </div>
+
+      <!-- Calorie Summary Card -->
       <div class="card">
-        <div class="flex aic jcb g3">
+        <div class="cal-hero">
           <div class="ring-wrap">
-            <svg viewBox="0 0 120 120" width="128" height="128" style="transform: rotate(-90deg);">
+            <svg viewBox="0 0 120 120" width="116" height="116">
               <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="10" />
-              <circle id="calArc" cx="60" cy="60" r="50" fill="none" stroke="#38bdf8" stroke-width="10"
+              <circle id="calRingArc" cx="60" cy="60" r="50" fill="none" stroke="#38bdf8" stroke-width="10"
                 stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"
-                style="transition: stroke-dashoffset 0.35s ease, stroke 0.25s ease;" />
+                transform="rotate(-90 60 60)" style="transition: stroke-dashoffset 0.35s ease;" />
             </svg>
-            <div class="ring-mid">
-              <div id="calRemNum" class="xl b">2,200</div>
-              <div id="calRemLbl" class="xs muted">คงเหลือ</div>
+            <div class="ring-center">
+              <div id="calRemainVal" class="ring-num">2200</div>
+              <div id="calRemainLbl" class="ring-lbl">คงเหลือ</div>
             </div>
           </div>
-          <div class="col g1" style="flex: 1; min-width: 0;">
-            <div class="flex jcb aic"><span class="xs muted">กินไปแล้ว</span><span id="calEaten" class="b" style="color: var(--sky);">0 kcal</span></div>
-            <div class="flex jcb aic"><span class="xs muted">เป้าหมาย</span><span id="calTarget" class="sm sb">2,200 kcal</span></div>
-            <div style="height: 1px; background: var(--border); margin: 4px 0;"></div>
-            <div class="flex jcb aic"><span class="xs muted">ความคืบหน้า</span><span id="calPct" class="badge b-sky">0%</span></div>
+          <div class="cal-stats">
+            <div class="stat-line"><span class="subtext">กินไปแล้ว</span><strong id="calEatenVal" style="color:var(--sky)">0 kcal</strong></div>
+            <div class="stat-line"><span class="subtext">เป้าหมาย</span><strong id="calTargetVal">2,200 kcal</strong></div>
+            <div class="stat-line"><span class="subtext">ความคืบหน้า</span><span id="calPctBadge" class="badge b-sky">0%</span></div>
           </div>
         </div>
-        <div class="grid3" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+        <div class="macro-grid">
           <div>
-            <div class="flex jcb xs"><span class="b" style="color: var(--em);">โปรตีน</span><span id="pPct" class="dim">0%</span></div>
-            <div id="pVal" class="xs sb" style="margin-top: 2px;">0 / 165g</div>
-            <div class="track"><div id="pBar" class="fill" style="width: 0%; background: var(--em);"></div></div>
+            <div class="row between" style="font-size:12px;"><span style="color:var(--em);font-weight:600;">โปรตีน</span><span id="pPct" class="subtext">0%</span></div>
+            <div id="pVal" style="font-size:12px;font-weight:600;margin-top:2px;">0 / 165g</div>
+            <div class="bar-track"><div id="pBar" class="bar-fill" style="width:0%;background:var(--em);"></div></div>
           </div>
           <div>
-            <div class="flex jcb xs"><span class="b" style="color: var(--amb);">คาร์บ</span><span id="cPct" class="dim">0%</span></div>
-            <div id="cVal" class="xs sb" style="margin-top: 2px;">0 / 240g</div>
-            <div class="track"><div id="cBar" class="fill" style="width: 0%; background: var(--amb);"></div></div>
+            <div class="row between" style="font-size:12px;"><span style="color:var(--amb);font-weight:600;">คาร์บ</span><span id="cPct" class="subtext">0%</span></div>
+            <div id="cVal" style="font-size:12px;font-weight:600;margin-top:2px;">0 / 240g</div>
+            <div class="bar-track"><div id="cBar" class="bar-fill" style="width:0%;background:var(--amb);"></div></div>
           </div>
           <div>
-            <div class="flex jcb xs"><span class="b" style="color: var(--rose);">ไขมัน</span><span id="fPct" class="dim">0%</span></div>
-            <div id="fVal" class="xs sb" style="margin-top: 2px;">0 / 65g</div>
-            <div class="track"><div id="fBar" class="fill" style="width: 0%; background: var(--rose);"></div></div>
+            <div class="row between" style="font-size:12px;"><span style="color:var(--pink);font-weight:600;">ไขมัน</span><span id="fPct" class="subtext">0%</span></div>
+            <div id="fVal" style="font-size:12px;font-weight:600;margin-top:2px;">0 / 65g</div>
+            <div class="bar-track"><div id="fBar" class="bar-fill" style="width:0%;background:var(--pink);"></div></div>
           </div>
         </div>
       </div>
 
-      <div class="grid3" style="margin-bottom: 12px;">
-        <button class="qa-btn" type="button" data-quick-scan="ai"><span style="font-size: 20px;">📷</span><span>ถ่ายรูปสแกน</span></button>
-        <button class="qa-btn" type="button" data-quick-scan="barcode"><span style="font-size: 20px;">🧾</span><span>บาร์โค้ด</span></button>
-        <button class="qa-btn" type="button" data-quick-scan="ai-text"><span style="font-size: 20px;">✍️</span><span>พิมพ์เมนู</span></button>
+      <!-- 4 Quick Action Buttons -->
+      <div class="grid4" style="margin-bottom:14px;">
+        <button class="qa-btn" type="button" data-quick="camera"><span class="qa-icon">📷</span><span>ถ่ายรูปสแกน</span></button>
+        <button class="qa-btn" type="button" data-quick="gallery"><span class="qa-icon">🖼️</span><span>คลังภาพ</span></button>
+        <button class="qa-btn" type="button" data-quick="barcode"><span class="qa-icon">🏷️</span><span>บาร์โค้ด</span></button>
+        <button class="qa-btn" type="button" data-quick="text"><span class="qa-icon">✍️</span><span>พิมพ์เมนู</span></button>
       </div>
 
-      <div class="card" style="padding: 12px 14px;">
-        <div class="flex aic jcb" style="margin-bottom: 6px;">
-          <span class="sm b">⚡ เมนูประจำ (1 คลิก)</span>
-          <button id="openAddPresetBtn" class="btn btn-sm btn-ghost" style="min-height: 28px; padding: 2px 9px;" type="button">+ เพิ่มเอง</button>
+      <!-- Presets Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>⚡ เมนูประจำ (1 คลิก)</span>
+          <button id="openPresetModalBtn" class="btn btn-sm btn-sec" type="button">+ เพิ่มเอง</button>
         </div>
-        <div id="presetsRow" class="chips"></div>
+        <div id="presetList" class="preset-list"></div>
       </div>
 
-      <div class="card" style="padding: 12px 14px;">
-        <div class="flex aic jcb g2">
+      <!-- Food Log Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>🍽️ รายการอาหารวันนี้</span>
+          <span id="logCountBadge" class="subtext">0 รายการ</span>
+        </div>
+        <div id="foodLogList"></div>
+      </div>
+
+      <!-- Water Card -->
+      <div class="card">
+        <div class="row between wrap" style="margin-bottom:8px;">
           <div>
-            <div class="sm b">💧 น้ำดื่มวันนี้</div>
-            <div id="waterText" class="xs muted">0 / 3,000 ml (0%)</div>
+            <div style="font-weight:700;font-size:15px;">💧 น้ำดื่มวันนี้</div>
+            <div id="waterText" class="subtext">0 / 3,000 ml (0%)</div>
           </div>
-          <div class="flex g1">
-            <button class="btn btn-sm btn-ghost" type="button" data-water="-250">-250</button>
-            <button class="btn btn-sm btn-sec" style="color: var(--sky);" type="button" data-water="250">+250</button>
+          <div class="row">
+            <button class="btn btn-sm btn-sec" type="button" data-water="-250">-250</button>
+            <button class="btn btn-sm btn-sec" type="button" data-water="250">+250</button>
             <button class="btn btn-sm btn-sky" type="button" data-water="500">+500</button>
           </div>
         </div>
-        <div class="track" style="margin-top: 8px;"><div id="waterBar" class="fill" style="width: 0%; background: var(--sky);"></div></div>
+        <div class="bar-track" style="height:8px;"><div id="waterBar" class="bar-fill" style="width:0%;background:var(--sky);"></div></div>
       </div>
 
-      <div id="mealsList"></div>
-
-      <button id="copySummaryBtn" class="btn btn-grad w100" style="margin-bottom: 14px;" type="button">
-        📋 คัดลอกสรุปวันนี้ส่งให้ Gemini วิเคราะห์
-      </button>
+      <!-- Copy Summary -->
+      <button id="copySummaryBtn" class="btn btn-grad btn-w" type="button">📋 คัดลอกสรุปวันนี้ส่งให้ Gemini วิเคราะห์</button>
     </section>
 
     <!-- ==================== TAB 2: สแกน AI ==================== -->
     <section id="tab-scan" class="hidden">
-      <div class="subtabs">
-        <button class="subtab active" type="button" data-sub="ai">📸 รูป/ข้อความ AI</button>
-        <button class="subtab" type="button" data-sub="barcode">🧾 บาร์โค้ด</button>
-        <button class="subtab" type="button" data-sub="manual">✍️ เพิ่มเอง</button>
+      <!-- Food AI Scan Card -->
+      <div class="card">
+        <div class="card-title"><span>✨ สแกนอาหารด้วย Gemini AI</span></div>
+        <input type="file" id="foodCameraInput" accept="image/*" capture="environment" style="display:none" />
+        <input type="file" id="foodGalleryInput" accept="image/*" style="display:none" />
+
+        <div class="grid2" style="margin-bottom:10px;">
+          <button id="foodCameraBtn" class="btn btn-sky btn-w" type="button">📷 ถ่ายรูปเลย</button>
+          <button id="foodGalleryBtn" class="btn btn-sec btn-w" type="button">🖼️ เลือกจากคลังภาพ</button>
+        </div>
+
+        <div id="foodPreviewWrap" class="preview-wrap hidden">
+          <img id="foodImgPreview" class="preview-img" alt="ตัวอย่างอาหาร" />
+          <button id="foodRemoveImgBtn" class="remove-img-btn" type="button">✕ ลบรูป</button>
+        </div>
+        <div id="foodImgHint" class="subtext" style="text-align:center;margin-bottom:10px;">
+          ย่อรูปอัตโนมัติ (Max 1024px) หรือเว้นว่างเพื่อพิมพ์ชื่อเมนูอย่างเดียวก็ได้
+        </div>
+
+        <label class="field-label" for="foodTextInput">คำอธิบายเมนู (ใช้คู่กับรูป หรือพิมพ์อย่างเดียวก็ได้)</label>
+        <textarea id="foodTextInput" placeholder="เช่น กะเพราอกไก่ผัดน้ำไม่ใส่น้ำมัน ข้าว 1 ทัพพี ไข่ต้ม 1 ฟอง"></textarea>
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+          <button id="analyzeAiBtn" class="btn btn-grad btn-w" type="button">✨ วิเคราะห์ด้วย Gemini AI</button>
+          <button id="demoAiBtn" class="btn btn-sm btn-ghost btn-w" type="button">🧪 ทดลองโหมด Demo (ไม่ต้องใช้คีย์)</button>
+        </div>
+
+        <!-- Editable AI Result Panel -->
+        <div id="aiResultPanel" class="card2 hidden" style="margin-top:14px;border-color:rgba(56,189,248,0.45);">
+          <div class="row between" style="margin-bottom:10px;">
+            <strong style="color:var(--sky);font-size:14px;">ผลการวิเคราะห์ (แก้ไขได้ก่อนบันทึก)</strong>
+            <button id="closeAiResultBtn" class="btn btn-sm btn-ghost" type="button">✕</button>
+          </div>
+          <div style="margin-bottom:8px;">
+            <label class="field-label">ชื่อเมนู</label>
+            <input type="text" id="resName" />
+          </div>
+          <div class="grid2" style="margin-bottom:8px;">
+            <div><label class="field-label">แคลอรี (kcal)</label><input type="number" id="resCal" min="0" /></div>
+            <div><label class="field-label">โปรตีน (g)</label><input type="number" id="resPro" min="0" /></div>
+            <div><label class="field-label">คาร์บ (g)</label><input type="number" id="resCarb" min="0" /></div>
+            <div><label class="field-label">ไขมัน (g)</label><input type="number" id="resFat" min="0" /></div>
+          </div>
+          <div id="resNote" class="subtext" style="margin-bottom:10px;"></div>
+          <div class="grid2">
+            <button id="saveResultLogBtn" class="btn btn-em btn-w" type="button">✅ บันทึกลงวันนี้</button>
+            <button id="saveResultPresetBtn" class="btn btn-sec btn-w" type="button">⚡ บันทึกเป็นเมนูประจำ</button>
+          </div>
+        </div>
       </div>
 
-      <!-- Sub-tab 1: AI Scan -->
-      <div id="sub-ai" class="card">
-        <label class="dropzone w100">
-          <input type="file" id="aiImageInput" accept="image/*" capture="environment" class="hidden" />
-          <div id="aiImgPlaceholder">
-            <div style="font-size: 30px;">📸</div>
-            <div class="sm b" style="margin-top: 4px;">แตะเพื่อถ่ายรูป หรือเลือกรูปอาหาร</div>
-            <div class="xs muted">ย่อขนาดอัตโนมัติ (Max 1024px) หรือเว้นว่างเพื่อพิมพ์อย่างเดียว</div>
-          </div>
-          <img id="aiImgPreview" class="preview-img hidden" alt="ตัวอย่างอาหาร" />
-        </label>
-        <div style="margin-top: 10px;">
-          <label class="xs muted sb">คำอธิบายเมนู (ใช้คู่กับรูป หรือพิมพ์อย่างเดียวก็ได้)</label>
-          <textarea id="aiTextInput" rows="2" placeholder="เช่น ไก่ผัดน้ำไม่ใส่น้ำมัน ข้าว 1 ทัพพี แยกน้ำจิ้ม" style="margin-top: 4px;"></textarea>
-        </div>
-        <div class="col g2" style="margin-top: 12px;">
-          <button id="runAiBtn" class="btn btn-grad w100" type="button">✨ วิเคราะห์ด้วย Gemini AI</button>
-          <button id="runDemoBtn" class="btn btn-sm btn-ghost w100" type="button">🧪 ทดลองโหมด Demo (ไม่ต้องใช้คีย์)</button>
-        </div>
-      </div>
+      <!-- 3-Layer Barcode Card -->
+      <div id="barcodeCard" class="card">
+        <div class="card-title" style="margin-bottom:4px;"><span>🏷️ สแกนบาร์โค้ด 3 ชั้น</span></div>
+        <div class="subtext" style="margin-bottom:12px;">คลังส่วนตัว → Open Food Facts → AI อ่านฉลาก</div>
 
-      <!-- Sub-tab 2: 3-Tier Barcode -->
-      <div id="sub-barcode" class="card hidden">
-        <div class="flex aic jcb g2" style="margin-bottom: 10px;">
-          <div>
-            <div class="sm b">🧾 สแกนบาร์โค้ด 3 ชั้น</div>
-            <div class="xs muted">คลังส่วนตัว → Open Food Facts → AI อ่านฉลาก</div>
-          </div>
-          <button id="camToggleBtn" class="btn btn-sm btn-sky" type="button">📷 เปิดกล้อง</button>
+        <div class="row" style="margin-bottom:10px;">
+          <button id="startBarcodeCamBtn" class="btn btn-sky btn-w" type="button">📷 เปิดกล้องสแกนบาร์โค้ด</button>
+          <button id="stopBarcodeCamBtn" class="btn btn-rose hidden" type="button" style="flex-shrink:0;">หยุดกล้อง</button>
         </div>
-        <div id="barcodeCamWrap" class="hidden" style="margin-bottom: 10px;"><div id="barcodeReader"></div></div>
-        <div class="flex g2">
+        <div id="barcodeCamWrap" class="hidden" style="margin-bottom:10px;"><div id="barcodeReader"></div></div>
+
+        <div class="row">
           <input type="text" id="barcodeInput" inputmode="numeric" placeholder="พิมพ์เลขบาร์โค้ด เช่น 885..." />
-          <button id="barcodeSearchBtn" class="btn btn-sec" style="flex-shrink: 0;" type="button">ค้นหา</button>
+          <button id="barcodeSearchBtn" class="btn btn-sec" type="button" style="flex-shrink:0;">ค้นหา</button>
         </div>
-        <div id="labelFallback" class="card2 hidden" style="margin-top: 12px; border-color: rgba(245, 158, 11, 0.45);">
-          <div class="sm b" style="color: var(--amb);">ไม่พบบาร์โค้ด <span id="missingCode" class="mono"></span></div>
-          <div class="xs muted" style="margin-top: 4px;">ถ่ายรูปฉลากโภชนาการให้ Gemini AI อ่าน ระบบจะจำบาร์โค้ดนี้ไว้ให้ใช้ครั้งหน้าทันที</div>
-          <label class="btn btn-em w100" style="margin-top: 10px; cursor: pointer;">
-            <span>📸 ถ่ายรูปฉลากโภชนาการให้ AI อ่าน</span>
-            <input type="file" id="labelImageInput" accept="image/*" capture="environment" class="hidden" />
-          </label>
-        </div>
-      </div>
 
-      <!-- Sub-tab 3: Manual -->
-      <div id="sub-manual" class="card hidden">
-        <div class="col g2">
-          <div><label class="xs muted sb">ชื่ออาหาร</label><input type="text" id="manName" placeholder="เช่น อกไก่นุ่ม 7-11" style="margin-top: 4px;" /></div>
-          <div>
-            <label class="xs muted sb">มื้ออาหาร</label>
-            <select id="manMeal" style="margin-top: 4px;">
-              <option value="เช้า">☀️ เช้า</option>
-              <option value="กลางวัน">🌤️ กลางวัน</option>
-              <option value="เย็น">🌙 เย็น</option>
-              <option value="ของว่าง">🍪 ของว่าง</option>
-            </select>
-          </div>
+        <!-- Layer 3 Fallback: AI Label Reader -->
+        <div id="labelFallbackBox" class="card2 hidden" style="margin-top:12px;border-color:rgba(245,158,11,0.45);">
+          <div style="color:var(--amb);font-weight:700;font-size:13px;">ไม่พบบาร์โค้ด <span id="missingBarcodeText" class="mono"></span></div>
+          <div class="subtext" style="margin:4px 0 10px;">ถ่ายรูปหรือเลือกรูปฉลากโภชนาการให้ Gemini AI อ่าน ระบบจะจำบาร์โค้ดนี้ไว้ในคลังส่วนตัวทันที</div>
+          <input type="file" id="labelCameraInput" accept="image/*" capture="environment" style="display:none" />
+          <input type="file" id="labelGalleryInput" accept="image/*" style="display:none" />
           <div class="grid2">
-            <div><label class="xs sb" style="color: var(--sky);">แคลอรี (kcal)</label><input type="number" id="manCal" inputmode="decimal" style="margin-top: 4px;" /></div>
-            <div><label class="xs sb" style="color: var(--em);">โปรตีน (g)</label><input type="number" id="manPro" inputmode="decimal" step="0.5" style="margin-top: 4px;" /></div>
-            <div><label class="xs sb" style="color: var(--amb);">คาร์บ (g)</label><input type="number" id="manCarb" inputmode="decimal" step="0.5" style="margin-top: 4px;" /></div>
-            <div><label class="xs sb" style="color: var(--rose);">ไขมัน (g)</label><input type="number" id="manFat" inputmode="decimal" step="0.5" style="margin-top: 4px;" /></div>
+            <button id="labelCameraBtn" class="btn btn-em btn-w" type="button">📷 ถ่ายฉลาก</button>
+            <button id="labelGalleryBtn" class="btn btn-sec btn-w" type="button">🖼️ เลือกจากคลังภาพ</button>
           </div>
-          <button id="saveManualBtn" class="btn btn-em w100" style="margin-top: 6px;" type="button">✓ บันทึกมื้อนี้</button>
-        </div>
-      </div>
-
-      <!-- Editable Result Preview Card -->
-      <div id="resultCard" class="card hidden" style="border-color: var(--em-bd);">
-        <div class="flex aic jcb g2" style="margin-bottom: 8px;">
-          <span class="b" style="color: var(--em);">✨ ตรวจสอบ &amp; ปรับแก้ก่อนบันทึก</span>
-          <span id="resBadge" class="badge b-sky">AI</span>
-        </div>
-        <div id="resNote" class="xs muted" style="background: var(--bg); padding: 8px 10px; border-radius: 9px; margin-bottom: 10px;"></div>
-        <div class="col g2">
-          <div><label class="xs muted sb">ชื่ออาหาร</label><input type="text" id="resName" style="margin-top: 4px;" /></div>
-          <div class="grid2">
-            <div>
-              <label class="xs muted sb">มื้ออาหาร</label>
-              <select id="resMeal" style="margin-top: 4px;">
-                <option value="เช้า">☀️ เช้า</option>
-                <option value="กลางวัน">🌤️ กลางวัน</option>
-                <option value="เย็น">🌙 เย็น</option>
-                <option value="ของว่าง">🍪 ของว่าง</option>
-              </select>
-            </div>
-            <div>
-              <label class="xs muted sb">ตัวคูณปริมาณ (เท่า)</label>
-              <input type="number" id="resMult" value="1" step="0.5" min="0.25" style="margin-top: 4px;" />
-            </div>
-          </div>
-          <div class="grid2">
-            <div><label class="xs sb" style="color: var(--sky);">แคลอรี (kcal)</label><input type="number" id="resCal" inputmode="decimal" style="margin-top: 4px;" /></div>
-            <div><label class="xs sb" style="color: var(--em);">โปรตีน (g)</label><input type="number" id="resPro" inputmode="decimal" step="0.5" style="margin-top: 4px;" /></div>
-            <div><label class="xs sb" style="color: var(--amb);">คาร์บ (g)</label><input type="number" id="resCarb" inputmode="decimal" step="0.5" style="margin-top: 4px;" /></div>
-            <div><label class="xs sb" style="color: var(--rose);">ไขมัน (g)</label><input type="number" id="resFat" inputmode="decimal" step="0.5" style="margin-top: 4px;" /></div>
-          </div>
-          <label class="flex aic g2 xs muted" style="margin-top: 4px; cursor: pointer;">
-            <input type="checkbox" id="resAlsoPreset" style="width: auto;" />
-            <span>บันทึกเก็บไว้ใน "เมนูประจำ (1 คลิก)" ด้วย</span>
-          </label>
-          <button id="saveResultBtn" class="btn btn-em w100" style="margin-top: 4px;" type="button">✓ บันทึกมื้อนี้</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 3: สถิติ ==================== -->
+    <!-- ==================== TAB 3: สถิติ & TDEE ==================== -->
     <section id="tab-stats" class="hidden">
-      <div class="grid2" style="margin-bottom: 12px;">
-        <div class="card" style="margin-bottom: 0;">
-          <div class="xs muted">เฉลี่ยแคลอรี (7 วัน)</div>
-          <div id="avgCalText" class="xl b" style="color: var(--sky); margin-top: 4px;">0 kcal</div>
+      <div class="grid2" style="margin-bottom:14px;">
+        <div class="card" style="margin-bottom:0;">
+          <div class="subtext">เฉลี่ยแคลอรี (7 วัน)</div>
+          <div id="avgCal7" style="font-size:22px;font-weight:700;color:var(--sky);margin-top:4px;">0 kcal</div>
         </div>
-        <div class="card" style="margin-bottom: 0;">
-          <div class="xs muted">เฉลี่ยโปรตีน (7 วัน)</div>
-          <div id="avgProText" class="xl b" style="color: var(--em); margin-top: 4px;">0 g</div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="subtext">เฉลี่ยโปรตีน (7 วัน)</div>
+          <div id="avgPro7" style="font-size:22px;font-weight:700;color:var(--em);margin-top:4px;">0 g</div>
         </div>
       </div>
 
+      <!-- 7-Day Bar Chart -->
       <div class="card">
-        <div class="flex aic jcb g2" style="margin-bottom: 10px;">
-          <span class="b">📊 กราฟย้อนหลัง 7 วัน</span>
-          <div class="flex g1">
+        <div class="row between wrap" style="margin-bottom:12px;">
+          <div style="font-weight:700;font-size:16px;">📊 กราฟย้อนหลัง 7 วัน</div>
+          <div class="row">
             <button id="chartCalBtn" class="btn btn-sm btn-sky" type="button">แคลอรี (kcal)</button>
             <button id="chartProBtn" class="btn btn-sm btn-sec" type="button">โปรตีน (g)</button>
           </div>
         </div>
-        <div id="chartBox" style="background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px 4px;"></div>
+        <div id="chartContainer"></div>
       </div>
 
+      <!-- Simple Local TDEE Calculator -->
       <div class="card">
-        <h2 class="lg b" style="margin: 0 0 10px;">🧮 คำนวณ TDEE &amp; Macro (Mifflin-St Jeor)</h2>
-        <div class="grid2">
+        <div class="card-title"><span>🧮 คำนวณ TDEE &amp; Macro (Mifflin-St Jeor)</span></div>
+        <div class="grid2" style="margin-bottom:10px;">
           <div>
-            <label class="xs muted sb">เพศ</label>
-            <select id="tGender" style="margin-top: 4px;"><option value="male">ชาย</option><option value="female">หญิง</option></select>
-          </div>
-          <div><label class="xs muted sb">อายุ (ปี)</label><input type="number" id="tAge" value="20" style="margin-top: 4px;" /></div>
-          <div><label class="xs muted sb">ส่วนสูง (ซม.)</label><input type="number" id="tHeight" value="175" style="margin-top: 4px;" /></div>
-          <div><label class="xs muted sb">น้ำหนัก (กก.)</label><input type="number" id="tWeight" value="84" step="0.1" style="margin-top: 4px;" /></div>
-        </div>
-        <div style="margin-top: 10px;">
-          <label class="xs muted sb">ระดับกิจกรรม</label>
-          <select id="tAct" style="margin-top: 4px;">
-            <option value="1.2">1.2 • นั่งทำงาน ไม่ค่อยออกกำลังกาย</option>
-            <option value="1.375">1.375 • ออกกำลังกายเบา 1-3 วัน/สัปดาห์</option>
-            <option value="1.55" selected>1.55 • ออกกำลังกายปานกลาง 3-5 วัน/สัปดาห์</option>
-            <option value="1.725">1.725 • ออกกำลังกายหนัก 6-7 วัน/สัปดาห์</option>
-            <option value="1.9">1.9 • ฝึกหนักมาก / นักกีฬา</option>
-          </select>
-        </div>
-        <div class="grid2" style="margin-top: 10px;">
-          <div>
-            <label class="xs muted sb">เป้าหมาย</label>
-            <select id="tGoal" style="margin-top: 4px;">
-              <option value="-500">ลดไขมัน (-500)</option>
-              <option value="-300">ลดค่อยเป็นค่อยไป (-300)</option>
-              <option value="0" selected>คงน้ำหนัก (0)</option>
-              <option value="300">เพิ่มกล้ามเนื้อ (+300)</option>
+            <label class="field-label">เพศ</label>
+            <select id="tGender">
+              <option value="male">ชาย</option>
+              <option value="female">หญิง</option>
             </select>
           </div>
           <div>
-            <label class="xs muted sb">โปรตีน (g / กก.)</label>
-            <input type="number" id="tProKg" value="2.0" step="0.1" min="1.2" max="2.6" style="margin-top: 4px;" />
+            <label class="field-label">อายุ (ปี)</label>
+            <input type="number" id="tAge" value="20" min="10" max="100" />
+          </div>
+          <div>
+            <label class="field-label">ส่วนสูง (ซม.)</label>
+            <input type="number" id="tHeight" value="175" min="100" max="250" />
+          </div>
+          <div>
+            <label class="field-label">น้ำหนัก (กก.)</label>
+            <input type="number" id="tWeight" value="84" min="30" max="250" step="0.1" />
           </div>
         </div>
-        <div class="card2" style="margin-top: 12px;">
-          <div class="flex jcb xs muted">
-            <span>BMR: <strong id="outBmr" style="color: #fff;">0</strong> kcal</span>
-            <span>TDEE: <strong id="outTdee" style="color: #fff;">0</strong> kcal</span>
-          </div>
-          <div class="lg b" style="color: var(--sky); margin: 6px 0;">เป้าหมาย: <span id="outCal">0</span> kcal / วัน</div>
-          <div class="flex g1 fw">
-            <span class="badge b-em">โปรตีน <span id="outP">0</span>g</span>
-            <span class="badge b-amb">คาร์บ <span id="outC">0</span>g</span>
-            <span class="badge b-rose">ไขมัน <span id="outF">0</span>g</span>
-          </div>
-          <button id="applyTdeeBtn" class="btn btn-em w100" style="margin-top: 12px;" type="button">นำค่านี้ไปตั้งเป็นเป้าหมายรายวัน</button>
+        <div style="margin-bottom:10px;">
+          <label class="field-label">ระดับกิจกรรม</label>
+          <select id="tActivity">
+            <option value="1.2">1.2 • นั่งทำงานเป็นหลัก ไม่ออกกำลังกาย</option>
+            <option value="1.375">1.375 • ออกกำลังกายเบา 1-3 วัน/สัปดาห์</option>
+            <option value="1.55" selected>1.55 • ออกกำลังกายปานกลาง 3-5 วัน/สัปดาห์</option>
+            <option value="1.725">1.725 • ออกกำลังกายหนัก 6-7 วัน/สัปดาห์</option>
+            <option value="1.9">1.9 • หนักมาก / ทำงานใช้แรงงาน</option>
+          </select>
         </div>
+        <div class="grid2" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label">เป้าหมาย</label>
+            <select id="tGoal">
+              <option value="-500" selected>ลดไขมัน (-500 kcal)</option>
+              <option value="-300">ลดแบบชิล (-300 kcal)</option>
+              <option value="0">คงน้ำหนัก (0)</option>
+              <option value="300">เพิ่มกล้าม (+300 kcal)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">โปรตีน (g / กก.)</label>
+            <input type="number" id="tProKg" value="2.0" min="1.0" max="3.0" step="0.1" />
+          </div>
+        </div>
+
+        <div class="card2" style="margin-bottom:12px;">
+          <div class="row between" style="font-size:13px;margin-bottom:6px;">
+            <span class="subtext">BMR: <strong id="outBmr" style="color:var(--text);">0</strong> kcal</span>
+            <span class="subtext">TDEE: <strong id="outTdee" style="color:var(--text);">0</strong> kcal</span>
+          </div>
+          <div style="font-size:17px;font-weight:700;color:var(--sky);margin-bottom:8px;">
+            เป้าหมาย: <span id="outCal">0</span> kcal / วัน
+          </div>
+          <div class="badges">
+            <span class="badge b-em">โปรตีน <span id="outPro">0</span> g</span>
+            <span class="badge b-amb">คาร์บ <span id="outCarb">0</span> g</span>
+            <span class="badge b-pink">ไขมัน <span id="outFat">0</span> g</span>
+          </div>
+        </div>
+
+        <button id="applyTdeeBtn" class="btn btn-em btn-w" type="button">นำค่านี้ไปตั้งเป็นเป้าหมายรายวัน</button>
       </div>
     </section>
 
     <!-- ==================== TAB 4: ตั้งค่า ==================== -->
     <section id="tab-settings" class="hidden">
-      <!-- Gemini API Key -->
+      <!-- Gemini API Key Card -->
       <div class="card">
-        <div class="flex aic jcb g2" style="margin-bottom: 8px;">
-          <h2 class="lg b" style="margin: 0;">✨ Gemini API Key</h2>
-          <span id="keyBadge" class="badge b-slate">ยังไม่ใส่คีย์</span>
+        <div class="card-title">
+          <span>✨ Gemini API Key</span>
+          <span id="geminiKeyBadge" class="badge b-amb">ยังไม่ได้ตั้งค่า</span>
         </div>
-        <div class="flex g2">
-          <input type="password" id="apiKeyInput" placeholder="วาง Gemini API Key (AQ... หรือ AIza...)" />
-          <button id="toggleEyeBtn" class="btn btn-sec" style="flex-shrink: 0; padding: 0 12px;" type="button" aria-label="แสดง/ซ่อนคีย์">👁️</button>
+        <div class="subtext" style="margin-bottom:10px;">คีย์จะถูกเก็บไว้ส่วนตัวในเบราว์เซอร์ของคุณ รองรับทั้งคีย์ AQ. และ AIza</div>
+
+        <div class="row" style="margin-bottom:10px;">
+          <input type="password" id="geminiKeyInput" placeholder="วาง Gemini API Key ที่นี่..." autocomplete="off" />
+          <button id="toggleKeyEyeBtn" class="btn btn-sec" type="button" style="flex-shrink:0;" title="แสดง/ซ่อนคีย์">👁️</button>
         </div>
-        <div style="margin-top: 10px;">
-          <label class="xs muted sb">โมเดล AI</label>
-          <select id="modelSelect" style="margin-top: 4px;">
-            <option value="gemini-flash-latest">gemini-flash-latest (แนะนำ • รองรับคีย์ใหม่)</option>
+
+        <div style="margin-bottom:12px;">
+          <label class="field-label">โมเดล AI</label>
+          <select id="geminiModelSelect">
+            <option value="gemini-flash-latest">gemini-flash-latest (แนะนำ • อัปเดตอัตโนมัติ)</option>
             <option value="gemini-2.5-flash">gemini-2.5-flash</option>
             <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
             <option value="gemini-2.0-flash">gemini-2.0-flash</option>
           </select>
         </div>
-        <div class="grid2" style="margin-top: 10px;">
-          <button id="saveKeyBtn" class="btn btn-sky w100" type="button">บันทึกคีย์</button>
-          <button id="testKeyBtn" class="btn btn-sec w100" type="button">ทดสอบการเชื่อมต่อ</button>
+
+        <div class="grid2" style="margin-bottom:8px;">
+          <button id="saveGeminiBtn" class="btn btn-sky btn-w" type="button">บันทึกคีย์</button>
+          <button id="testGeminiBtn" class="btn btn-sec btn-w" type="button">ทดสอบการเชื่อมต่อ</button>
         </div>
-        <button id="listModelsBtn" class="btn btn-sm btn-ghost w100" style="margin-top: 8px;" type="button">🔍 ตรวจสอบรุ่นที่ใช้ได้</button>
+        <button id="listModelsBtn" class="btn btn-sm btn-ghost btn-w" type="button">🔍 ตรวจสอบรุ่นที่ใช้ได้</button>
+
         <div id="geminiStatusBox" class="status-box hidden"></div>
       </div>
 
-      <!-- Daily Targets -->
+      <!-- Daily Targets Card -->
       <div class="card">
-        <h2 class="lg b" style="margin: 0 0 10px;">🎯 เป้าหมายรายวัน</h2>
-        <div class="grid2">
-          <div><label class="xs muted sb">แคลอรี (kcal)</label><input type="number" id="setCal" style="margin-top: 4px;" /></div>
-          <div><label class="xs muted sb">โปรตีน (g)</label><input type="number" id="setPro" style="margin-top: 4px;" /></div>
-          <div><label class="xs muted sb">คาร์บ (g)</label><input type="number" id="setCarb" style="margin-top: 4px;" /></div>
-          <div><label class="xs muted sb">ไขมัน (g)</label><input type="number" id="setFat" style="margin-top: 4px;" /></div>
+        <div class="card-title"><span>🎯 เป้าหมายรายวัน</span></div>
+        <div class="grid2" style="margin-bottom:10px;">
+          <div><label class="field-label">แคลอรี (kcal)</label><input type="number" id="setCal" min="500" /></div>
+          <div><label class="field-label">โปรตีน (g)</label><input type="number" id="setPro" min="10" /></div>
+          <div><label class="field-label">คาร์บ (g)</label><input type="number" id="setCarb" min="0" /></div>
+          <div><label class="field-label">ไขมัน (g)</label><input type="number" id="setFat" min="0" /></div>
         </div>
-        <div style="margin-top: 10px;"><label class="xs muted sb">น้ำดื่ม (ml)</label><input type="number" id="setWater" step="100" style="margin-top: 4px;" /></div>
-        <button id="saveTargetBtn" class="btn btn-em w100" style="margin-top: 12px;" type="button">บันทึกเป้าหมาย</button>
+        <div style="margin-bottom:12px;">
+          <label class="field-label">น้ำดื่ม (ml)</label>
+          <input type="number" id="setWater" min="500" step="100" />
+        </div>
+        <button id="saveTargetsBtn" class="btn btn-em btn-w" type="button">บันทึกเป้าหมาย</button>
       </div>
 
-      <!-- Firebase Real-Time Sync -->
+      <!-- Firebase Real-Time Sync Card -->
       <div class="card">
-        <div class="flex aic jcb g2">
-          <div>
-            <h2 class="lg b" style="margin: 0;">🔥 Firebase Real-Time Sync</h2>
-            <div class="xs muted">แยกพาร์ท /macroscan/ ไม่ทับกับ gym-tracker</div>
-          </div>
-          <span id="fbBadge" class="badge b-slate">ออฟไลน์</span>
+        <div class="card-title" style="margin-bottom:4px;">
+          <span>🔥 Firebase Real-Time Sync</span>
+          <span id="fbSyncBadge" class="sync-pill"><span class="sync-dot"></span><span id="fbSyncBadgeText">ออฟไลน์</span></span>
         </div>
-        <div style="margin-top: 10px;">
-          <label class="xs muted sb">Firebase Database URL</label>
-          <input type="url" id="fbUrlInput" placeholder="https://xxx.firebasedatabase.app" style="margin-top: 4px;" />
+        <div class="subtext" style="margin-bottom:12px;">แยกพาร์ท /macroscan/ ไม่ทับกับ gym-tracker</div>
+
+        <div style="margin-bottom:10px;">
+          <label class="field-label">Firebase Database URL</label>
+          <input type="text" id="fbUrlInput" placeholder="https://macroscan-pro-default-rtdb.asia-southeast1.firebasedatabase.app" />
         </div>
-        <div style="margin-top: 10px;">
-          <label class="xs muted sb">รหัสซิงก์ส่วนตัว (Secret Key • แนะนำ 8 ตัวอักษรขึ้นไป)</label>
-          <input type="text" id="fbKeyInput" placeholder="เช่น armal-macro-26" style="margin-top: 4px;" />
+        <div style="margin-bottom:10px;">
+          <label class="field-label">รหัสซิงก์ส่วนตัว (Secret Key • ขั้นต่ำ 8 ตัวอักษร)</label>
+          <input type="text" id="fbSecretInput" placeholder="เช่น armal-macro-26" />
         </div>
-        <label class="flex aic g2 xs muted" style="margin-top: 10px; cursor: pointer;">
-          <input type="checkbox" id="attachKeyChk" checked style="width: auto;" />
+        <label class="row" style="font-size:12px;color:var(--muted);margin-bottom:12px;cursor:pointer;">
+          <input type="checkbox" id="includeKeyInLink" checked style="width:auto;" />
           <span>แนบ Gemini API Key ไปกับลิงก์ซิงก์ด่วนสำหรับมือถือด้วย</span>
         </label>
-        <div class="col g2" style="margin-top: 10px;">
-          <button id="fbConnectBtn" class="btn btn-em w100" type="button">⚡ เชื่อมต่อ Real-time</button>
-          <button id="fbCopyLinkBtn" class="btn btn-sky w100" type="button">📱 คัดลอกลิงก์ซิงก์ด่วนสำหรับมือถือ</button>
-          <button id="fbDisconnectBtn" class="btn btn-sm btn-rose w100" type="button">ยกเลิกการเชื่อมต่อ</button>
-        </div>
-        <div id="fbStatusText" class="xs muted" style="margin-top: 8px;">ยังไม่เชื่อมต่อ Firebase (บันทึกในเครื่อง)</div>
 
-        <div style="margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px;">
-          <button id="toggleRulesBtn" class="w100 flex aic jcb sm b" style="background: transparent; color: var(--sky); padding: 4px 0;" type="button">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="connectFbBtn" class="btn btn-em btn-w" type="button">⚡ เชื่อมต่อ Real-time</button>
+          <button id="copySyncLinkBtn" class="btn btn-sky btn-w" type="button">📱 คัดลอกลิงก์ซิงก์ด่วนสำหรับมือถือ</button>
+          <button id="disconnectFbBtn" class="btn btn-rose btn-w" type="button">ยกเลิกการเชื่อมต่อ</button>
+        </div>
+
+        <div id="fbStatusText" class="subtext" style="margin-top:10px;">ยังไม่เชื่อมต่อ Firebase (บันทึกในเครื่อง)</div>
+
+        <!-- Collapsible Rules Guide -->
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+          <button id="toggleRulesBtn" class="btn btn-sm btn-ghost btn-w" type="button" style="justify-content:space-between;">
             <span>🔒 คู่มือ Rules ความปลอดภัย (รองรับทั้ง 2 แอป)</span>
             <span id="rulesArrow">▼</span>
           </button>
-          <div id="rulesBody" class="hidden" style="margin-top: 8px;">
-            <p class="xs muted" style="margin: 0 0 8px;">วางโค้ดนี้ในแท็บ Rules ของ Firebase แล้วกด Publish (บังคับรหัสซิงก์ยาวอย่างน้อย 6 ตัวอักษร)</p>
-            <button id="copyRulesBtn" class="btn btn-sm btn-em w100" type="button">📋 คัดลอก Rules JSON</button>
-            <pre id="rulesCode" class="codebox mono"></pre>
+          <div id="rulesContent" class="hidden" style="margin-top:10px;">
+            <div class="subtext" style="margin-bottom:8px;">ก๊อปโค้ดนี้ไปวางในแท็บ Rules ของ Firebase แล้วกด Publish</div>
+            <button id="copyRulesBtn" class="btn btn-sm btn-em btn-w" type="button">📋 คัดลอก Rules JSON</button>
+            <pre id="rulesCodePre" class="codebox mono"></pre>
           </div>
         </div>
-      </div>
-
-      <!-- Backup / Restore -->
-      <div class="card">
-        <h2 class="lg b" style="margin: 0 0 10px;">💾 สำรอง / กู้คืนข้อมูล</h2>
-        <div class="grid2" style="margin-bottom: 10px;">
-          <button id="exportJsonBtn" class="btn btn-sec w100" type="button">⬇️ ส่งออก JSON</button>
-          <label class="btn btn-sec w100" style="cursor: pointer;">
-            <span>⬆️ นำเข้า JSON</span>
-            <input type="file" id="importJsonInput" accept=".json" class="hidden" />
-          </label>
-        </div>
-        <button id="resetDataBtn" class="btn btn-rose w100" type="button">⚠️ รีเซ็ตข้อมูลทั้งหมด</button>
       </div>
     </section>
   </main>
 
-  <!-- BOTTOM NAVIGATION -->
-  <nav class="bnav">
-    <div class="bnav-in">
-      <button class="nav-btn active" type="button" data-tab="today"><span style="font-size: 18px;">🏠</span><span>วันนี้</span></button>
-      <button class="nav-btn" type="button" data-tab="scan"><span style="font-size: 18px;">✨</span><span>สแกน AI</span></button>
-      <button class="nav-btn" type="button" data-tab="stats"><span style="font-size: 18px;">📊</span><span>สถิติ</span></button>
-      <button class="nav-btn" type="button" data-tab="settings"><span style="font-size: 18px;">⚙️</span><span>ตั้งค่า</span></button>
+  <!-- Add Preset Modal -->
+  <div id="presetModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="card-title">
+        <span>⚡ เพิ่มเมนูประจำ</span>
+        <button id="closePresetModalBtn" class="btn btn-sm btn-ghost" type="button">✕</button>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="field-label">ชื่อเมนู</label>
+        <input type="text" id="pmName" placeholder="เช่น อกไก่ปั่น 1 ขวด" />
+      </div>
+      <div class="grid2" style="margin-bottom:14px;">
+        <div><label class="field-label">แคลอรี (kcal)</label><input type="number" id="pmCal" min="0" placeholder="250" /></div>
+        <div><label class="field-label">โปรตีน (g)</label><input type="number" id="pmPro" min="0" placeholder="45" /></div>
+        <div><label class="field-label">คาร์บ (g)</label><input type="number" id="pmCarb" min="0" placeholder="10" /></div>
+        <div><label class="field-label">ไขมัน (g)</label><input type="number" id="pmFat" min="0" placeholder="3" /></div>
+      </div>
+      <div class="grid2">
+        <button id="cancelPresetBtn" class="btn btn-sec btn-w" type="button">ยกเลิก</button>
+        <button id="savePresetBtn" class="btn btn-em btn-w" type="button">บันทึกเมนู</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" type="button" data-tab="today"><span class="nav-icon">🏠</span><span>วันนี้</span></button>
+      <button class="nav-btn" type="button" data-tab="scan"><span class="nav-icon">✨</span><span>สแกน AI</span></button>
+      <button class="nav-btn" type="button" data-tab="stats"><span class="nav-icon">📊</span><span>สถิติ</span></button>
+      <button class="nav-btn" type="button" data-tab="settings"><span class="nav-icon">⚙️</span><span>ตั้งค่า</span></button>
     </div>
   </nav>
-
-  <!-- MODAL: ADD PRESET -->
-  <div id="presetModal" class="modal-bg hidden">
-    <div class="modal-box">
-      <div class="flex aic jcb" style="margin-bottom: 12px;">
-        <h3 class="lg b" style="margin: 0;">⚡ เพิ่มเมนูประจำ</h3>
-        <button id="closePresetModalBtn" class="btn btn-sm btn-ghost" type="button">ปิด</button>
-      </div>
-      <div class="col g2">
-        <div><label class="xs muted sb">ชื่อเมนู</label><input type="text" id="pmName" placeholder="เช่น อกไก่ปั่น 1 ขวด" style="margin-top: 4px;" /></div>
-        <div class="grid2">
-          <div><label class="xs sb" style="color: var(--sky);">แคลอรี (kcal)</label><input type="number" id="pmCal" inputmode="decimal" style="margin-top: 4px;" /></div>
-          <div><label class="xs sb" style="color: var(--em);">โปรตีน (g)</label><input type="number" id="pmPro" inputmode="decimal" step="0.5" style="margin-top: 4px;" /></div>
-          <div><label class="xs sb" style="color: var(--amb);">คาร์บ (g)</label><input type="number" id="pmCarb" inputmode="decimal" step="0.5" style="margin-top: 4px;" /></div>
-          <div><label class="xs sb" style="color: var(--rose);">ไขมัน (g)</label><input type="number" id="pmFat" inputmode="decimal" step="0.5" style="margin-top: 4px;" /></div>
-        </div>
-        <button id="savePresetBtn" class="btn btn-em w100" style="margin-top: 8px;" type="button">✓ บันทึกเมนูประจำ</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: CONFIRM -->
-  <div id="confirmModal" class="modal-bg hidden">
-    <div class="modal-box" style="max-width: 380px;">
-      <h3 id="confirmTitle" class="lg b" style="margin: 0 0 8px;">ยืนยัน</h3>
-      <p id="confirmMsg" class="sm muted" style="margin: 0 0 16px;"></p>
-      <div class="grid2">
-        <button id="confirmCancelBtn" class="btn btn-sec w100" type="button">ยกเลิก</button>
-        <button id="confirmOkBtn" class="btn btn-rose w100" type="button">ยืนยัน</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast" class="toast">แจ้งเตือน</div>
 
   <script>
     (function () {
       'use strict';
 
       // ==================== CONSTANTS & STATE ====================
-      const STORE_KEY = 'macroscan_pro_v2';
-      const GEMINI_KEY = 'macroscan_gemini_v2';
-      const FB_KEY = 'macroscan_fb_v2';
-      const CLIENT_ID = 'ms_' + Math.random().toString(36).slice(2, 9);
-      const MEALS = ['เช้า', 'กลางวัน', 'เย็น', 'ของว่าง'];
+      const STORE_KEY = 'macroscan_pro_state_v2';
+      const GEMINI_KEY = 'macroscan_pro_gemini_v2';
+      const FB_KEY = 'macroscan_pro_fb_v2';
+      const CLIENT_ID = 'c_' + Math.random().toString(36).slice(2, 10);
 
       const DEFAULT_PRESETS = [
-        { id: 'p1', name: 'เวย์โปรตีน 1 สกู๊ป', calories: 135, protein: 27, carbs: 3, fat: 1.5 },
-        { id: 'p2', name: 'อกไก่ผัดน้ำ', calories: 180, protein: 32, carbs: 2, fat: 4 },
-        { id: 'p3', name: 'ข้าวสวย 1 ทัพพี', calories: 130, protein: 2.5, carbs: 28, fat: 0.3 },
-        { id: 'p4', name: 'ไข่ต้ม 1 ฟอง', calories: 78, protein: 6.5, carbs: 0.6, fat: 5.3 }
+        { id: 'p1', name: 'กะเพราอกไก่ผัดน้ำ 1 จาน', calories: 420, protein: 38, carbs: 48, fat: 8 },
+        { id: 'p2', name: 'เวย์โปรตีน 1 สกู๊ป', calories: 120, protein: 24, carbs: 3, fat: 1 },
+        { id: 'p3', name: 'ไข่ต้ม 2 ฟอง', calories: 140, protein: 12, carbs: 1, fat: 10 },
+        { id: 'p4', name: 'อกไก่ย่าง 150g', calories: 245, protein: 46, carbs: 0, fat: 5 }
       ];
 
       let state = {
@@ -700,78 +717,51 @@
       let fbCfg = { url: '', secretKey: '' };
 
       let activeTab = 'today';
-      let chartMetric = 'calories';
-      let currentDateKey = getTodayKey();
-      let aiBase64 = '';
+      let chartMode = 'calories';
+      let selectedDate = getTodayStr();
+      let foodImageBase64 = '';
       let pendingBarcode = '';
-      let baseResult = null;
-      let resultSource = 'AI';
-
-      let qrScanner = null;
-      let camRunning = false;
-
+      let html5Qr = null;
       let fbSource = null;
-      let fbPollTimer = null;
       let fbPushTimer = null;
-      let fbOnline = false;
       let applyingRemote = false;
-
-      let onConfirmOk = null;
       let toastTimer = null;
 
       // ==================== HELPERS ====================
       const $ = (id) => document.getElementById(id);
-      const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10;
 
-      function esc(str) {
-        return String(str || '').replace(/[&<>"']/g, (m) => ({
-          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[m]));
+      function safeGetLS(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+      function safeSetLS(key, val) {
+        try { localStorage.setItem(key, val); } catch (e) {}
       }
 
-      function getTodayKey() {
+      function getTodayStr() {
         const d = new Date();
         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       }
 
-      function parseKey(k) {
-        const p = k.split('-').map(Number);
-        return new Date(p[0], p[1] - 1, p[2]);
+      function shiftDate(dateStr, delta) {
+        const parts = dateStr.split('-').map(Number);
+        const d = new Date(parts[0], parts[1] - 1, parts[2] + delta);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       }
 
-      function formatThaiDate(k) {
-        const d = parseKey(k);
-        const s = d.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-        return k === getTodayKey() ? ('วันนี้ • ' + s) : s;
+      function formatThaiDate(dateStr) {
+        const days = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัส', 'ศุกร์', 'เสาร์'];
+        const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+        const p = dateStr.split('-').map(Number);
+        const d = new Date(p[0], p[1] - 1, p[2]);
+        const be = String(d.getFullYear() + 543).slice(-2);
+        const prefix = dateStr === getTodayStr() ? 'วันนี้ • ' : '';
+        return prefix + days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + be;
       }
 
-      function getAutoMeal() {
-        const h = new Date().getHours();
-        if (h < 11) return 'เช้า';
-        if (h < 15) return 'กลางวัน';
-        if (h < 20) return 'เย็น';
-        return 'ของว่าง';
-      }
-
-      function ensureDay(k) {
-        if (!state.logs[k]) state.logs[k] = { water: 0, items: [] };
-        if (!Array.isArray(state.logs[k].items)) state.logs[k].items = [];
-        if (typeof state.logs[k].water !== 'number') state.logs[k].water = 0;
-        return state.logs[k];
-      }
-
-      function getDayTotals(k) {
-        const log = state.logs[k];
-        const t = { calories: 0, protein: 0, carbs: 0, fat: 0, water: log ? (log.water || 0) : 0 };
-        if (log && Array.isArray(log.items)) {
-          log.items.forEach((it) => {
-            t.calories += Number(it.calories) || 0;
-            t.protein += Number(it.protein) || 0;
-            t.carbs += Number(it.carbs) || 0;
-            t.fat += Number(it.fat) || 0;
-          });
-        }
-        return t;
+      function formatShortThaiDate(dateStr) {
+        const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+        const p = dateStr.split('-').map(Number);
+        return p[2] + ' ' + months[p[1] - 1];
       }
 
       function showToast(msg) {
@@ -779,7 +769,7 @@
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
       }
 
       function copyText(text) {
@@ -787,45 +777,77 @@
           const ta = document.createElement('textarea');
           ta.value = text;
           ta.style.position = 'fixed';
-          ta.style.left = '-9999px';
+          ta.style.opacity = '0';
           document.body.appendChild(ta);
-          ta.focus();
           ta.select();
-          document.execCommand('copy');
+          const ok = document.execCommand('copy');
           document.body.removeChild(ta);
+          if (ok) return true;
+        } catch (e) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
           return true;
-        } catch (e) {
-          return false;
         }
+        return false;
       }
 
-      function openConfirm(title, msg, cb) {
-        $('confirmTitle').textContent = title;
-        $('confirmMsg').textContent = msg;
-        onConfirmOk = cb;
-        $('confirmModal').classList.remove('hidden');
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function getDayLog(dateStr) {
+        if (!state.logs[dateStr]) state.logs[dateStr] = { items: [], water: 0 };
+        if (!Array.isArray(state.logs[dateStr].items)) state.logs[dateStr].items = [];
+        if (typeof state.logs[dateStr].water !== 'number') state.logs[dateStr].water = 0;
+        return state.logs[dateStr];
+      }
+
+      function compressImage(file, maxDim) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('อ่านไฟล์รูปไม่สำเร็จ'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('ไฟล์รูปไม่ถูกต้อง'));
+            img.onload = () => {
+              let w = img.width, h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                else { w = Math.round(w * maxDim / h); h = maxDim; }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w; canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+              resolve({ dataUrl, base64: dataUrl.split(',')[1] });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
       }
 
       // ==================== STORAGE ====================
       function loadLocal() {
         try {
-          const raw = localStorage.getItem(STORE_KEY);
+          const raw = safeGetLS(STORE_KEY);
           if (raw) {
             const p = JSON.parse(raw);
             if (p.targets) state.targets = Object.assign({}, state.targets, p.targets);
             if (Array.isArray(p.presets)) state.presets = p.presets;
             if (p.barcodeDb && typeof p.barcodeDb === 'object') state.barcodeDb = p.barcodeDb;
             if (p.logs && typeof p.logs === 'object') state.logs = p.logs;
+            if (p.updatedAt) state.updatedAt = p.updatedAt;
           }
-        } catch (e) { console.warn(e); }
-
+        } catch (e) {}
         try {
-          const g = localStorage.getItem(GEMINI_KEY);
+          const g = safeGetLS(GEMINI_KEY);
           if (g) geminiCfg = Object.assign({}, geminiCfg, JSON.parse(g));
         } catch (e) {}
-
         try {
-          const f = localStorage.getItem(FB_KEY);
+          const f = safeGetLS(FB_KEY);
           if (f) fbCfg = Object.assign({}, fbCfg, JSON.parse(f));
         } catch (e) {}
       }
@@ -833,17 +855,16 @@
       function saveState(immediate) {
         state.updatedAt = Date.now();
         state.updatedBy = CLIENT_ID;
-        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+        safeSetLS(STORE_KEY, JSON.stringify(state));
         if (fbCfg.url && fbCfg.secretKey && !applyingRemote) {
           clearTimeout(fbPushTimer);
           if (immediate) pushFirebase();
-          else fbPushTimer = setTimeout(pushFirebase, 450);
+          else fbPushTimer = setTimeout(pushFirebase, 500);
         }
       }
 
       // ==================== NAVIGATION ====================
       function switchTab(tab) {
-        if (activeTab === 'scan' && tab !== 'scan') stopCamera();
         activeTab = tab;
         ['today', 'scan', 'stats', 'settings'].forEach((t) => {
           $('tab-' + t).classList.toggle('hidden', t !== tab);
@@ -851,287 +872,267 @@
         document.querySelectorAll('.nav-btn').forEach((b) => {
           b.classList.toggle('active', b.dataset.tab === tab);
         });
+        if (tab !== 'scan') stopBarcodeCamera();
         if (tab === 'today') renderToday();
         if (tab === 'stats') renderStats();
         if (tab === 'settings') renderSettings();
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      }
-
-      function switchSubTab(sub) {
-        if (sub !== 'barcode') stopCamera();
-        ['ai', 'barcode', 'manual'].forEach((s) => {
-          $('sub-' + s).classList.toggle('hidden', s !== sub);
-        });
-        document.querySelectorAll('.subtab').forEach((b) => {
-          b.classList.toggle('active', b.dataset.sub === sub);
-        });
-      }
-
-      function renderDateBar() {
-        $('dateLabel').textContent = formatThaiDate(currentDateKey);
-        $('todayBtn').classList.toggle('hidden', currentDateKey === getTodayKey());
       }
 
       // ==================== TAB 1: DASHBOARD ====================
       function renderToday() {
-        const tot = getDayTotals(currentDateKey);
-        const tgt = state.targets;
-        const pct = tgt.calories > 0 ? Math.round((tot.calories / tgt.calories) * 100) : 0;
-        const rem = Math.round(tgt.calories - tot.calories);
-        const ratio = Math.min(1, Math.max(0, tot.calories / (tgt.calories || 1)));
+        $('dateLabel').textContent = formatThaiDate(selectedDate);
+        const day = getDayLog(selectedDate);
+        const t = state.targets;
 
-        const arc = $('calArc');
-        arc.style.strokeDashoffset = (314.16 * (1 - ratio)).toFixed(2);
-        arc.style.stroke = rem < 0 ? '#f43f5e' : '#38bdf8';
+        let cal = 0, pro = 0, carb = 0, fat = 0;
+        day.items.forEach((it) => {
+          cal += Number(it.calories) || 0;
+          pro += Number(it.protein) || 0;
+          carb += Number(it.carbs) || 0;
+          fat += Number(it.fat) || 0;
+        });
 
-        $('calRemNum').textContent = Math.abs(rem).toLocaleString();
-        $('calRemNum').style.color = rem < 0 ? 'var(--rose)' : '#fff';
-        $('calRemLbl').textContent = rem < 0 ? 'เกินเป้า (kcal)' : 'คงเหลือ (kcal)';
-        $('calEaten').textContent = Math.round(tot.calories).toLocaleString() + ' kcal';
-        $('calTarget').textContent = Math.round(tgt.calories).toLocaleString() + ' kcal';
-        $('calPct').textContent = pct + '%';
-        $('calPct').className = 'badge ' + (rem < 0 ? 'b-rose' : 'b-sky');
+        const remain = t.calories - cal;
+        const pct = t.calories > 0 ? Math.round((cal / t.calories) * 100) : 0;
+        const clamped = Math.min(100, Math.max(0, pct));
+        const circ = 314.16;
+        $('calRingArc').style.strokeDashoffset = (circ - (circ * clamped) / 100).toFixed(2);
+        $('calRingArc').setAttribute('stroke', remain < 0 ? '#f43f5e' : '#38bdf8');
+        $('calRemainVal').textContent = Math.abs(Math.round(remain)).toLocaleString();
+        $('calRemainLbl').textContent = remain < 0 ? 'เกินเป้า' : 'คงเหลือ';
+        $('calEatenVal').textContent = Math.round(cal).toLocaleString() + ' kcal';
+        $('calTargetVal').textContent = Math.round(t.calories).toLocaleString() + ' kcal';
+        $('calPctBadge').textContent = pct + '%';
 
-        const setBar = (vId, pId, bId, val, max) => {
-          const p = max > 0 ? Math.round((val / max) * 100) : 0;
-          $(vId).textContent = round1(val) + ' / ' + Math.round(max) + 'g';
-          $(pId).textContent = p + '%';
-          $(bId).style.width = Math.min(100, p) + '%';
+        const setMacro = (val, target, valId, pctId, barId) => {
+          const mp = target > 0 ? Math.round((val / target) * 100) : 0;
+          $(valId).textContent = Math.round(val) + ' / ' + Math.round(target) + 'g';
+          $(pctId).textContent = mp + '%';
+          $(barId).style.width = Math.min(100, mp) + '%';
         };
-        setBar('pVal', 'pPct', 'pBar', tot.protein, tgt.protein);
-        setBar('cVal', 'cPct', 'cBar', tot.carbs, tgt.carbs);
-        setBar('fVal', 'fPct', 'fBar', tot.fat, tgt.fat);
+        setMacro(pro, t.protein, 'pVal', 'pPct', 'pBar');
+        setMacro(carb, t.carbs, 'cVal', 'cPct', 'cBar');
+        setMacro(fat, t.fat, 'fVal', 'fPct', 'fBar');
 
         // Presets
-        const pRow = $('presetsRow');
+        const pBox = $('presetList');
         if (!state.presets.length) {
-          pRow.innerHTML = '<div class="xs muted">ยังไม่มีเมนูประจำ กด + เพิ่มเอง ได้เลย</div>';
+          pBox.innerHTML = '<div class="subtext">ยังไม่มีเมนูประจำ กด "+ เพิ่มเอง" เพื่อสร้างปุ่มลัด</div>';
         } else {
-          pRow.innerHTML = state.presets.map((p) => (
-            '<div class="chip">' +
-              '<button type="button" class="col" style="background:transparent;color:inherit;text-align:left;min-width:0;" data-log-preset="' + esc(p.id) + '">' +
-                '<span class="xs b trunc">' + esc(p.name) + '</span>' +
-                '<span class="xs muted"><span style="color:var(--sky);">' + Math.round(p.calories) + ' kcal</span> • <span style="color:var(--em);">P ' + round1(p.protein) + 'g</span></span>' +
-              '</button>' +
-              '<button type="button" class="chip-del" data-del-preset="' + esc(p.id) + '" aria-label="ลบ">✕</button>' +
+          pBox.innerHTML = state.presets.map((p) => (
+            '<div class="preset-chip">' +
+              '<span class="preset-add" data-add-preset="' + escapeHtml(p.id) + '">' +
+                escapeHtml(p.name) + ' <span style="color:var(--sky);font-weight:700;">' + Math.round(p.calories) + '</span>' +
+              '</span>' +
+              '<button class="preset-del" type="button" data-del-preset="' + escapeHtml(p.id) + '" title="ลบ">×</button>' +
+            '</div>'
+          )).join('');
+        }
+
+        // Food Log
+        $('logCountBadge').textContent = day.items.length + ' รายการ';
+        const lBox = $('foodLogList');
+        if (!day.items.length) {
+          lBox.innerHTML = '<div class="subtext" style="text-align:center;padding:14px 0;">ยังไม่มีรายการอาหารวันนี้ กดสแกน AI หรือเลือกเมนูประจำด้านบน</div>';
+        } else {
+          lBox.innerHTML = day.items.slice().reverse().map((it) => (
+            '<div class="log-item">' +
+              '<div style="min-width:0;flex:1;">' +
+                '<div style="font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(it.name) + '</div>' +
+                '<div class="badges">' +
+                  '<span class="badge b-sky">' + Math.round(it.calories) + ' kcal</span>' +
+                  '<span class="badge b-em">P ' + Math.round(it.protein) + 'g</span>' +
+                  '<span class="badge b-amb">C ' + Math.round(it.carbs) + 'g</span>' +
+                  '<span class="badge b-pink">F ' + Math.round(it.fat) + 'g</span>' +
+                  (it.time ? '<span class="subtext" style="align-self:center;">' + escapeHtml(it.time) + '</span>' : '') +
+                '</div>' +
+              '</div>' +
+              '<button class="btn btn-sm btn-rose" type="button" data-del-log="' + escapeHtml(it.id) + '">ลบ</button>' +
             '</div>'
           )).join('');
         }
 
         // Water
-        const wp = tgt.water > 0 ? Math.round((tot.water / tgt.water) * 100) : 0;
-        $('waterText').textContent = tot.water.toLocaleString() + ' / ' + tgt.water.toLocaleString() + ' ml (' + wp + '%)';
-        $('waterBar').style.width = Math.min(100, wp) + '%';
+        const wPct = t.water > 0 ? Math.round((day.water / t.water) * 100) : 0;
+        $('waterText').textContent = day.water.toLocaleString() + ' / ' + t.water.toLocaleString() + ' ml (' + wPct + '%)';
+        $('waterBar').style.width = Math.min(100, wPct) + '%';
+      }
 
-        // Meals
-        const day = ensureDay(currentDateKey);
-        const icons = { 'เช้า': '☀️', 'กลางวัน': '🌤️', 'เย็น': '🌙', 'ของว่าง': '🍪' };
-        $('mealsList').innerHTML = MEALS.map((m) => {
-          const items = day.items.filter((i) => i.meal === m);
-          const sum = items.reduce((s, i) => s + (Number(i.calories) || 0), 0);
-          const rows = items.length ? items.map((it) => (
-            '<div class="meal-row">' +
-              '<div style="min-width:0;flex:1;">' +
-                '<div class="sm b trunc">' + esc(it.name) + '</div>' +
-                '<div class="flex g1 fw" style="margin-top:4px;">' +
-                  '<span class="badge b-sky">' + Math.round(it.calories) + ' kcal</span>' +
-                  '<span class="badge b-em">P ' + round1(it.protein) + 'g</span>' +
-                  '<span class="badge b-amb">C ' + round1(it.carbs) + 'g</span>' +
-                  '<span class="badge b-rose">F ' + round1(it.fat) + 'g</span>' +
-                '</div>' +
-              '</div>' +
-              '<button type="button" class="btn btn-sm btn-rose" style="min-height:28px;padding:2px 8px;" data-del-meal="' + esc(it.id) + '">✕</button>' +
-            '</div>'
-          )).join('') : '<div class="xs dim" style="padding:4px 0;">ยังไม่มีรายการ</div>';
-
-          return '<div class="card" style="padding:12px 14px;">' +
-            '<div class="flex aic jcb" style="margin-bottom:4px;">' +
-              '<span class="sm b">' + icons[m] + ' มื้อ' + m + '</span>' +
-              '<span class="xs muted sb">' + Math.round(sum) + ' kcal</span>' +
-            '</div>' + rows + '</div>';
-        }).join('');
+      function addFoodLog(item) {
+        const day = getDayLog(selectedDate);
+        const now = new Date();
+        const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        day.items.push({
+          id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: item.name || 'อาหาร',
+          calories: Math.round(Number(item.calories) || 0),
+          protein: Math.round(Number(item.protein) || 0),
+          carbs: Math.round(Number(item.carbs) || 0),
+          fat: Math.round(Number(item.fat) || 0),
+          time: time
+        });
+        saveState(true);
+        renderToday();
       }
 
       // ==================== TAB 2: GEMINI AI & BARCODE ====================
-      function compressImage(file, maxDim) {
-        return new Promise((resolve, reject) => {
-          const r = new FileReader();
-          r.onerror = () => reject(new Error('อ่านไฟล์รูปไม่สำเร็จ'));
-          r.onload = (ev) => {
-            const img = new Image();
-            img.onerror = () => reject(new Error('โหลดรูปไม่สำเร็จ'));
-            img.onload = () => {
-              let w = img.width, h = img.height;
-              if (w > maxDim || h > maxDim) {
-                if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
-                else { w = Math.round(w * (maxDim / h)); h = maxDim; }
-              }
-              const c = document.createElement('canvas');
-              c.width = w; c.height = h;
-              c.getContext('2d').drawImage(img, 0, 0, w, h);
-              const url = c.toDataURL('image/jpeg', 0.8);
-              resolve({ url, base64: url.split(',')[1] });
-            };
-            img.src = ev.target.result;
-          };
-          r.readAsDataURL(file);
-        });
-      }
-
       async function callGemini(parts, expectJson) {
-        if (!geminiCfg.apiKey) {
+        const key = (geminiCfg.apiKey || '').trim();
+        if (!key) {
           showToast('กรุณาใส่ Gemini API Key ในแท็บตั้งค่าก่อนครับ');
           switchTab('settings');
           throw new Error('NO_KEY');
         }
         const model = geminiCfg.model || 'gemini-flash-latest';
         const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
-        const payload = { contents: [{ parts: parts }], generationConfig: { temperature: 0.2 } };
-        if (expectJson) payload.generationConfig.responseMimeType = 'application/json';
+        const body = { contents: [{ parts: parts }] };
+        if (expectJson) body.generationConfig = { responseMimeType: 'application/json' };
 
         const res = await fetch(url, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X-goog-api-key': geminiCfg.apiKey
+            'X-goog-api-key': key
           },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(body)
         });
 
+        const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          let msg = '';
-          try { msg = (await res.json())?.error?.message || ''; } catch (e) {}
-          throw new Error('HTTP ' + res.status + (msg ? (': ' + msg) : ''));
+          const msg = (data && data.error && data.error.message) ? data.error.message : res.statusText;
+          throw new Error('HTTP ' + res.status + ': ' + msg);
         }
-        const data = await res.json();
-        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        if (!expectJson) return txt.trim();
-        const cleaned = txt.replace(/^```(?:json)?\s*/i, '').replace(/```$/i, '').trim();
-        return JSON.parse(cleaned);
+
+        const text = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts)
+          ? data.candidates[0].content.parts.map((p) => p.text || '').join('\n').trim()
+          : '';
+        if (!expectJson) return text;
+
+        const cleaned = text.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        const match = cleaned.match(/\{[\s\S]*\}/);
+        return JSON.parse(match ? match[0] : cleaned);
       }
 
-      function showResult(res, src) {
-        resultSource = src;
-        baseResult = {
-          calories: Number(res.calories) || 0,
-          protein: Number(res.protein) || 0,
-          carbs: Number(res.carbs) || 0,
-          fat: Number(res.fat) || 0
-        };
-        $('resBadge').textContent = src === 'Barcode' ? '🧾 บาร์โค้ด' : '✨ Gemini AI';
-        $('resNote').textContent = res.note || 'ตรวจสอบและปรับแก้ตัวเลขได้ตามต้องการ';
+      function showAiResult(res) {
         $('resName').value = res.name || 'เมนูอาหาร';
-        $('resMeal').value = getAutoMeal();
-        $('resMult').value = '1';
-        $('resCal').value = Math.round(baseResult.calories);
-        $('resPro').value = round1(baseResult.protein);
-        $('resCarb').value = round1(baseResult.carbs);
-        $('resFat').value = round1(baseResult.fat);
-        $('resAlsoPreset').checked = false;
-        $('resultCard').classList.remove('hidden');
-        $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        $('resCal').value = Math.round(Number(res.calories) || 0);
+        $('resPro').value = Math.round(Number(res.protein) || 0);
+        $('resCarb').value = Math.round(Number(res.carbs) || 0);
+        $('resFat').value = Math.round(Number(res.fat) || 0);
+        $('resNote').textContent = res.note ? '💡 ' + res.note : '';
+        $('aiResultPanel').classList.remove('hidden');
+        $('aiResultPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
-      async function stopCamera() {
-        if (qrScanner && camRunning) {
-          try { await qrScanner.stop(); } catch (e) {}
-          try { qrScanner.clear(); } catch (e) {}
-        }
-        camRunning = false;
-        $('barcodeCamWrap').classList.add('hidden');
-        $('camToggleBtn').textContent = '📷 เปิดกล้อง';
-        $('camToggleBtn').className = 'btn btn-sm btn-sky';
-      }
-
-      async function lookupBarcode(raw) {
-        const code = String(raw || '').trim();
+      async function lookupBarcode(rawCode) {
+        const code = String(rawCode || '').replace(/\s+/g, '');
         if (!code) { showToast('กรุณากรอกเลขบาร์โค้ด'); return; }
         pendingBarcode = code;
-        $('labelFallback').classList.add('hidden');
+        $('labelFallbackBox').classList.add('hidden');
 
-        // Tier 1: Personal DB
+        // Layer 1: Local personal DB
         if (state.barcodeDb[code]) {
-          const item = state.barcodeDb[code];
-          showResult(Object.assign({}, item, { note: 'ดึงจากคลังบาร์โค้ดส่วนตัว (ชั้นที่ 1) • ' + code }), 'Barcode');
-          showToast('พบในคลังส่วนตัว! ⚡');
+          showAiResult(Object.assign({ note: 'พบในคลังส่วนตัวของคุณ' }, state.barcodeDb[code]));
+          showToast('พบบาร์โค้ดในคลังส่วนตัว! ⚡');
           return;
         }
 
-        // Tier 2: Open Food Facts
-        showToast('กำลังค้นหา Open Food Facts...');
+        // Layer 2: Open Food Facts
+        showToast('กำลังค้นหาบาร์โค้ด ' + code + '...');
         try {
           const res = await fetch('https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json');
           if (res.ok) {
-            const d = await res.json();
-            if (d && d.status === 1 && d.product) {
-              const p = d.product;
+            const data = await res.json();
+            if (data && data.status === 1 && data.product) {
+              const p = data.product;
               const n = p.nutriments || {};
               const cal = n['energy-kcal_serving'] || n['energy-kcal_100g'] || 0;
-              const pro = n['proteins_serving'] || n['proteins_100g'] || 0;
-              const carb = n['carbohydrates_serving'] || n['carbohydrates_100g'] || 0;
-              const fat = n['fat_serving'] || n['fat_100g'] || 0;
-              const basis = n['energy-kcal_serving'] ? 'ต่อ 1 หน่วยบริโภค' : 'ต่อ 100 กรัม';
+              const pro = n.proteins_serving || n.proteins_100g || 0;
+              const carb = n.carbohydrates_serving || n.carbohydrates_100g || 0;
+              const fat = n.fat_serving || n.fat_100g || 0;
               if (cal > 0 || pro > 0) {
-                showResult({
+                const item = {
                   name: p.product_name_th || p.product_name || ('สินค้า ' + code),
-                  calories: Math.round(cal), protein: round1(pro), carbs: round1(carb), fat: round1(fat),
-                  note: 'จาก Open Food Facts (' + basis + ') • ' + code
-                }, 'Barcode');
-                showToast('พบสินค้าใน Open Food Facts! 🧾');
+                  calories: Math.round(cal), protein: Math.round(pro),
+                  carbs: Math.round(carb), fat: Math.round(fat),
+                  note: n['energy-kcal_serving'] ? 'ข้อมูลต่อ 1 หน่วยบริโภค (Open Food Facts)' : 'ข้อมูลต่อ 100g (Open Food Facts)'
+                };
+                state.barcodeDb[code] = { name: item.name, calories: item.calories, protein: item.protein, carbs: item.carbs, fat: item.fat };
+                saveState(true);
+                showAiResult(item);
+                showToast('พบข้อมูลจาก Open Food Facts! 🌐');
                 return;
               }
             }
           }
         } catch (e) {}
 
-        // Tier 3: Nutrition Label AI Fallback
-        $('missingCode').textContent = code;
-        $('labelFallback').classList.remove('hidden');
-        showToast('ไม่พบในฐานข้อมูล — ถ่ายรูปฉลากให้ AI อ่านได้เลย');
+        // Layer 3: Fallback to AI Label Reader
+        $('missingBarcodeText').textContent = code;
+        $('labelFallbackBox').classList.remove('hidden');
+        showToast('ไม่พบบาร์โค้ด ใช้ AI อ่านฉลากด้านล่างได้เลย');
       }
 
-      // ==================== TAB 3: STATS & TDEE ====================
-      function renderStats() {
-        const days = [];
-        const today = parseKey(getTodayKey());
-        for (let i = 6; i >= 0; i--) {
-          const d = new Date(today);
-          d.setDate(today.getDate() - i);
-          const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-          const t = getDayTotals(k);
-          days.push({
-            label: d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }),
-            calories: t.calories, protein: t.protein,
-            logged: !!(state.logs[k] && state.logs[k].items && state.logs[k].items.length)
+      function stopBarcodeCamera() {
+        if (html5Qr) {
+          html5Qr.stop().catch(() => {}).finally(() => {
+            try { html5Qr.clear(); } catch (e) {}
+            html5Qr = null;
           });
         }
-        const logged = days.filter((d) => d.logged);
-        const avgC = logged.length ? Math.round(logged.reduce((s, d) => s + d.calories, 0) / logged.length) : 0;
-        const avgP = logged.length ? round1(logged.reduce((s, d) => s + d.protein, 0) / logged.length) : 0;
-        $('avgCalText').textContent = avgC.toLocaleString() + ' kcal';
-        $('avgProText').textContent = avgP + ' g';
+        $('barcodeCamWrap').classList.add('hidden');
+        $('stopBarcodeCamBtn').classList.add('hidden');
+      }
 
-        const isCal = chartMetric === 'calories';
-        const target = isCal ? state.targets.calories : state.targets.protein;
-        const color = isCal ? '#38bdf8' : '#10b981';
-        const maxV = Math.max(target * 1.15, ...days.map((d) => isCal ? d.calories : d.protein), 10);
-        const W = 340, H = 170, pT = 22, pB = 26, pX = 12, cH = H - pT - pB, colW = (W - pX * 2) / 7, bW = 24;
-        const tY = pT + cH - (target / maxV) * cH;
+      // ==================== TAB 3: STATS & LOCAL TDEE ====================
+      function renderStats() {
+        const dates = [];
+        for (let i = 6; i >= 0; i--) dates.push(shiftDate(getTodayStr(), -i));
 
-        const bars = days.map((d, i) => {
-          const v = isCal ? d.calories : d.protein;
-          const h = Math.max(2, (v / maxV) * cH);
-          const x = pX + i * colW + (colW - bW) / 2;
-          const y = pT + cH - h;
-          return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bW + '" height="' + h.toFixed(1) + '" rx="6" fill="' + (v > 0 ? color : '#1e293b') + '" />' +
-            '<text x="' + (x + bW / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="600">' + (v > 0 ? Math.round(v) : '') + '</text>' +
-            '<text x="' + (x + bW / 2).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle" fill="#94a3b8" font-size="9">' + esc(d.label) + '</text>';
+        let sumCal = 0, sumPro = 0, activeDays = 0;
+        const points = dates.map((ds) => {
+          const day = state.logs[ds];
+          let c = 0, p = 0;
+          if (day && Array.isArray(day.items)) {
+            day.items.forEach((it) => { c += Number(it.calories) || 0; p += Number(it.protein) || 0; });
+          }
+          if (c > 0 || p > 0) { sumCal += c; sumPro += p; activeDays++; }
+          return { date: ds, calories: c, protein: p };
+        });
+
+        $('avgCal7').textContent = (activeDays ? Math.round(sumCal / activeDays) : 0).toLocaleString() + ' kcal';
+        $('avgPro7').textContent = (activeDays ? Math.round(sumPro / activeDays) : 0) + ' g';
+
+        $('chartCalBtn').className = 'btn btn-sm ' + (chartMode === 'calories' ? 'btn-sky' : 'btn-sec');
+        $('chartProBtn').className = 'btn btn-sm ' + (chartMode === 'protein' ? 'btn-em' : 'btn-sec');
+
+        const target = chartMode === 'calories' ? state.targets.calories : state.targets.protein;
+        const maxVal = Math.max(target * 1.15, ...points.map((x) => x[chartMode]), 100);
+        const W = 340, H = 165, pX = 14, pTop = 22, pBot = 28;
+        const plotH = H - pTop - pBot;
+        const slot = (W - pX * 2) / 7;
+        const barW = Math.min(26, slot * 0.56);
+        const tY = pTop + plotH - (target / maxVal) * plotH;
+        const color = chartMode === 'calories' ? '#38bdf8' : '#10b981';
+
+        const bars = points.map((pt, idx) => {
+          const v = pt[chartMode];
+          const bh = v > 0 ? Math.max(4, (v / maxVal) * plotH) : 2;
+          const x = pX + idx * slot + (slot - barW) / 2;
+          const y = pTop + plotH - bh;
+          return (
+            '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="5" fill="' + (v > 0 ? color : '#1e293b') + '" />' +
+            (v > 0 ? '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 4).toFixed(1) + '" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="600">' + Math.round(v) + '</text>' : '') +
+            '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#94a3b8" font-size="9">' + formatShortThaiDate(pt.date) + '</text>'
+          );
         }).join('');
 
-        $('chartBox').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;">' +
-          '<line x1="' + pX + '" y1="' + tY.toFixed(1) + '" x2="' + (W - pX) + '" y2="' + tY.toFixed(1) + '" stroke="#f59e0b" stroke-dasharray="4,4" stroke-width="1.3" />' +
-          '<text x="' + (W - pX) + '" y="' + (tY - 4).toFixed(1) + '" text-anchor="end" fill="#f59e0b" font-size="9" font-weight="600">เป้า ' + Math.round(target) + '</text>' +
-          bars + '</svg>';
+        $('chartContainer').innerHTML =
+          '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;">' +
+            '<line x1="' + pX + '" y1="' + tY.toFixed(1) + '" x2="' + (W - pX) + '" y2="' + tY.toFixed(1) + '" stroke="#f59e0b" stroke-dasharray="4,4" stroke-width="1.3" />' +
+            '<text x="' + (W - pX) + '" y="' + (tY - 4).toFixed(1) + '" text-anchor="end" fill="#f59e0b" font-size="9" font-weight="600">เป้า ' + Math.round(target) + '</text>' +
+            bars +
+          '</svg>';
 
         calcTDEE();
       }
@@ -1141,7 +1142,7 @@
         const age = Number($('tAge').value) || 20;
         const h = Number($('tHeight').value) || 175;
         const w = Number($('tWeight').value) || 84;
-        const act = Number($('tAct').value) || 1.55;
+        const act = Number($('tActivity').value) || 1.55;
         const goal = Number($('tGoal').value) || 0;
         const proKg = Number($('tProKg').value) || 2.0;
 
@@ -1155,9 +1156,9 @@
         $('outBmr').textContent = bmr.toLocaleString();
         $('outTdee').textContent = tdee.toLocaleString();
         $('outCal').textContent = cal.toLocaleString();
-        $('outP').textContent = pro;
-        $('outC').textContent = carb;
-        $('outF').textContent = fat;
+        $('outPro').textContent = pro;
+        $('outCarb').textContent = carb;
+        $('outFat').textContent = fat;
       }
 
       // ==================== TAB 4: SETTINGS & FIREBASE ====================
@@ -1166,24 +1167,25 @@
           rules: {
             '.read': false,
             '.write': false,
-            gym_tracker: { '$key': { '.read': '$key.length >= 6', '.write': '$key.length >= 6' } },
-            macroscan: { '$key': { '.read': '$key.length >= 6', '.write': '$key.length >= 6' } }
+            gym_tracker: { '$key': { '.read': '$key.length >= 8', '.write': '$key.length >= 8' } },
+            macroscan: { '$key': { '.read': '$key.length >= 8', '.write': '$key.length >= 8' } }
           }
         }, null, 2);
       }
 
       function renderSettings() {
-        $('apiKeyInput').value = geminiCfg.apiKey || '';
-        const sel = $('modelSelect');
-        const m = geminiCfg.model || 'gemini-flash-latest';
-        if (!Array.from(sel.options).some((o) => o.value === m)) {
+        $('geminiKeyInput').value = geminiCfg.apiKey || '';
+        const hasKey = !!(geminiCfg.apiKey && geminiCfg.apiKey.trim());
+        $('geminiKeyBadge').textContent = hasKey ? 'บันทึกคีย์แล้ว ✓' : 'ยังไม่ได้ตั้งค่า';
+        $('geminiKeyBadge').className = 'badge ' + (hasKey ? 'b-em' : 'b-amb');
+
+        const sel = $('geminiModelSelect');
+        if (geminiCfg.model && !Array.from(sel.options).some((o) => o.value === geminiCfg.model)) {
           const opt = document.createElement('option');
-          opt.value = m; opt.textContent = m;
+          opt.value = geminiCfg.model; opt.textContent = geminiCfg.model;
           sel.appendChild(opt);
         }
-        sel.value = m;
-        $('keyBadge').textContent = geminiCfg.apiKey ? 'บันทึกคีย์แล้ว ✓' : 'ยังไม่ใส่คีย์';
-        $('keyBadge').className = 'badge ' + (geminiCfg.apiKey ? 'b-em' : 'b-slate');
+        sel.value = geminiCfg.model || 'gemini-flash-latest';
 
         $('setCal').value = state.targets.calories;
         $('setPro').value = state.targets.protein;
@@ -1192,64 +1194,25 @@
         $('setWater').value = state.targets.water;
 
         $('fbUrlInput').value = fbCfg.url || '';
-        $('fbKeyInput').value = fbCfg.secretKey || '';
-        $('rulesCode').textContent = getRulesJson();
+        $('fbSecretInput').value = fbCfg.secretKey || '';
+        $('rulesCodePre').textContent = getRulesJson();
       }
 
-      function setGeminiStatus(msg, isErr) {
-        const box = $('geminiStatusBox');
-        if (!msg) { box.classList.add('hidden'); return; }
-        box.classList.remove('hidden');
-        box.textContent = msg;
-        box.style.color = isErr ? '#fda4af' : 'var(--em)';
-        box.style.borderColor = isErr ? 'var(--rose-bd)' : 'var(--em-bd)';
-      }
-
-      function cleanDbUrl(raw) {
-        const m = String(raw || '').trim().match(/https:\/\/[a-zA-Z0-9.-]+\.(?:firebasedatabase\.app|firebaseio\.com)/i);
-        return m ? m[0].replace(/\/+$/, '') : '';
-      }
-
-      function cleanSecret(raw) {
-        return String(raw || '').trim().replace(/[.#$\[\]\/\s]+/g, '-').replace(/^-+|-+$/g, '');
-      }
-
-      function getFbEndpoint() {
-        const u = cleanDbUrl(fbCfg.url);
-        const k = cleanSecret(fbCfg.secretKey);
-        return (u && k) ? (u + '/macroscan/' + encodeURIComponent(k) + '.json') : '';
-      }
-
-      function setSyncUI(mode, msg) {
-        const pill = $('syncPill');
-        pill.className = 'sync-pill';
-        if (mode === 'online') {
-          pill.classList.add('online'); $('syncPillText').textContent = 'Live Sync';
-          $('fbBadge').className = 'badge b-em'; $('fbBadge').textContent = 'Live Sync';
-        } else if (mode === 'error') {
-          pill.classList.add('error'); $('syncPillText').textContent = 'เชื่อมต่อใหม่...';
-          $('fbBadge').className = 'badge b-rose'; $('fbBadge').textContent = 'เชื่อมต่อใหม่...';
-        } else {
-          $('syncPillText').textContent = 'ออฟไลน์';
-          $('fbBadge').className = 'badge b-slate'; $('fbBadge').textContent = 'ออฟไลน์';
-        }
+      function setSyncUI(status, msg) {
+        const cls = 'sync-pill' + (status === 'online' ? ' online' : status === 'error' ? ' error' : '');
+        const label = status === 'online' ? 'Live Sync' : status === 'error' ? 'เชื่อมต่อใหม่...' : 'ออฟไลน์';
+        $('headerSyncPill').className = cls;
+        $('headerSyncText').textContent = label;
+        $('fbSyncBadge').className = cls;
+        $('fbSyncBadgeText').textContent = label;
         if (msg) $('fbStatusText').textContent = msg;
       }
 
-      function applyRemote(remote) {
-        if (!remote || typeof remote !== 'object') return;
-        applyingRemote = true;
-        try {
-          if (remote.targets) state.targets = Object.assign({}, state.targets, remote.targets);
-          if (Array.isArray(remote.presets)) state.presets = remote.presets;
-          if (remote.barcodeDb) state.barcodeDb = remote.barcodeDb;
-          if (remote.logs) state.logs = remote.logs;
-          try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
-          if (activeTab === 'today') renderToday();
-          if (activeTab === 'stats') renderStats();
-        } finally {
-          applyingRemote = false;
-        }
+      function getFbEndpoint() {
+        const u = (fbCfg.url || '').trim().replace(/\/+$/, '');
+        const k = (fbCfg.secretKey || '').trim();
+        if (!u || !k) return '';
+        return u + '/macroscan/' + encodeURIComponent(k) + '.json';
       }
 
       async function pushFirebase() {
@@ -1262,27 +1225,49 @@
             body: JSON.stringify(state)
           });
           if (!res.ok) throw new Error('HTTP ' + res.status);
-          setSyncUI(fbOnline ? 'online' : 'error', 'ซิงก์ล่าสุด ' + new Date().toLocaleTimeString('th-TH'));
-        } catch (e) {
-          setSyncUI('error', 'ส่งข้อมูลไม่สำเร็จ (' + e.message + ') — ตรวจสอบ Rules หรือความยาวรหัสซิงก์');
+          setSyncUI('online', 'ซิงก์ล่าสุด ' + new Date().toLocaleTimeString('th-TH'));
+        } catch (err) {
+          setSyncUI('error', 'ส่งข้อมูลไม่สำเร็จ (' + err.message + ')');
+        }
+      }
+
+      function applyRemote(remote) {
+        if (!remote || typeof remote !== 'object') return;
+        applyingRemote = true;
+        try {
+          if (remote.targets) state.targets = Object.assign({}, state.targets, remote.targets);
+          if (Array.isArray(remote.presets)) state.presets = remote.presets;
+          if (remote.barcodeDb) state.barcodeDb = remote.barcodeDb;
+          if (remote.logs) state.logs = remote.logs;
+          if (remote.updatedAt) state.updatedAt = remote.updatedAt;
+          safeSetLS(STORE_KEY, JSON.stringify(state));
+          if (activeTab === 'today') renderToday();
+          if (activeTab === 'stats') renderStats();
+          if (activeTab === 'settings') renderSettings();
+        } finally {
+          applyingRemote = false;
         }
       }
 
       async function connectFirebase(fromUser) {
         if (fromUser) {
-          fbCfg.url = cleanDbUrl($('fbUrlInput').value);
-          fbCfg.secretKey = cleanSecret($('fbKeyInput').value);
-          try { localStorage.setItem(FB_KEY, JSON.stringify(fbCfg)); } catch (e) {}
-          renderSettings();
+          fbCfg.url = $('fbUrlInput').value.trim().replace(/\/+$/, '');
+          fbCfg.secretKey = $('fbSecretInput').value.trim();
+          if (!fbCfg.url || !fbCfg.secretKey) {
+            showToast('กรุณากรอก Database URL และรหัสซิงก์ให้ครบ');
+            return;
+          }
+          if (fbCfg.secretKey.length < 8) {
+            showToast('รหัสซิงก์ส่วนตัวต้องยาวอย่างน้อย 8 ตัวอักษรครับ');
+            return;
+          }
+          safeSetLS(FB_KEY, JSON.stringify(fbCfg));
         }
+
         const ep = getFbEndpoint();
-        if (!ep) {
-          if (fromUser) showToast('กรุณากรอก Database URL และรหัสซิงก์ให้ครบ');
-          setSyncUI('offline', 'ยังไม่เชื่อมต่อ Firebase (บันทึกในเครื่อง)');
-          return;
-        }
+        if (!ep) { setSyncUI('offline', 'ยังไม่เชื่อมต่อ Firebase (บันทึกในเครื่อง)'); return; }
+
         if (fbSource) { try { fbSource.close(); } catch (e) {} fbSource = null; }
-        clearInterval(fbPollTimer);
 
         try {
           const res = await fetch(ep, { headers: { 'Accept': 'application/json' } });
@@ -1291,7 +1276,6 @@
           if (!cloud) await pushFirebase();
           else applyRemote(cloud);
 
-          fbOnline = true;
           setSyncUI('online', 'เชื่อมต่อ Real-time แล้ว (' + new Date().toLocaleTimeString('th-TH') + ')');
           if (fromUser) showToast('เชื่อมต่อ Live Sync สำเร็จ! 🟢');
 
@@ -1299,31 +1283,17 @@
             fbSource = new EventSource(ep);
             fbSource.addEventListener('put', (e) => {
               try {
-                const p = JSON.parse(e.data);
-                if (p && p.path === '/' && p.data && p.data.updatedBy !== CLIENT_ID) {
-                  applyRemote(p.data);
+                const payload = JSON.parse(e.data);
+                if (payload && payload.path === '/' && payload.data && payload.data.updatedBy !== CLIENT_ID) {
+                  applyRemote(payload.data);
                   setSyncUI('online', 'อัปเดตจากอีกเครื่อง ' + new Date().toLocaleTimeString('th-TH'));
                 }
               } catch (err) {}
             });
-            fbSource.onerror = () => {
-              fbOnline = false;
-              setSyncUI('error', 'ขาดการเชื่อมต่อชั่วคราว กำลังเชื่อมต่อใหม่...');
-            };
-          } catch (sseErr) {
-            fbPollTimer = setInterval(async () => {
-              try {
-                const r = await fetch(ep);
-                if (r.ok) {
-                  const d = await r.json();
-                  if (d && d.updatedBy !== CLIENT_ID && d.updatedAt > state.updatedAt) applyRemote(d);
-                }
-              } catch (e) {}
-            }, 10000);
-          }
+            fbSource.onerror = () => setSyncUI('error', 'ขาดการเชื่อมต่อชั่วคราว กำลังเชื่อมต่อใหม่...');
+          } catch (sseErr) {}
         } catch (err) {
-          fbOnline = false;
-          setSyncUI('error', 'เชื่อมต่อไม่สำเร็จ (' + err.message + ') — ตรวจสอบ Rules หรือความยาวรหัสซิงก์');
+          setSyncUI('error', 'เชื่อมต่อไม่สำเร็จ (' + err.message + ') — ตรวจสอบ Rules หรือรหัสซิงก์');
           if (fromUser) showToast('เชื่อมต่อไม่สำเร็จ (' + err.message + ')');
         }
       }
@@ -1332,461 +1302,400 @@
         try {
           const h = window.location.hash || '';
           if (!h.startsWith('#sync=')) return false;
-          const d = JSON.parse(decodeURIComponent(atob(h.slice(6))));
-          if (d.url && d.key) {
-            fbCfg.url = cleanDbUrl(d.url);
-            fbCfg.secretKey = cleanSecret(d.key);
-            localStorage.setItem(FB_KEY, JSON.stringify(fbCfg));
+          const b64 = h.slice(6).replace(/-/g, '+').replace(/_/g, '/');
+          const jsonStr = decodeURIComponent(escape(atob(b64)));
+          const data = JSON.parse(jsonStr);
+          if (data.url && data.secretKey) {
+            fbCfg.url = data.url;
+            fbCfg.secretKey = data.secretKey;
+            safeSetLS(FB_KEY, JSON.stringify(fbCfg));
           }
-          if (d.gKey) {
-            geminiCfg.apiKey = d.gKey;
-            if (d.gModel) geminiCfg.model = d.gModel;
-            localStorage.setItem(GEMINI_KEY, JSON.stringify(geminiCfg));
+          if (data.apiKey) {
+            geminiCfg.apiKey = data.apiKey;
+            if (data.model) geminiCfg.model = data.model;
+            safeSetLS(GEMINI_KEY, JSON.stringify(geminiCfg));
           }
-          history.replaceState(null, '', window.location.pathname);
-          showToast('นำเข้าการตั้งค่าซิงก์ด่วนแล้ว! 📱');
+          try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+          showToast('นำเข้าการตั้งค่าซิงก์สำเร็จ! กำลังเชื่อมต่อ...');
           return true;
-        } catch (e) { return false; }
+        } catch (e) {
+          return false;
+        }
       }
 
       // ==================== EVENT BINDING ====================
       function bindEvents() {
-        $('syncPill').addEventListener('click', () => switchTab('settings'));
-        $('prevDateBtn').addEventListener('click', () => {
-          const d = parseKey(currentDateKey); d.setDate(d.getDate() - 1);
-          currentDateKey = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-          renderDateBar(); if (activeTab === 'today') renderToday();
-        });
-        $('nextDateBtn').addEventListener('click', () => {
-          const d = parseKey(currentDateKey); d.setDate(d.getDate() + 1);
-          currentDateKey = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-          renderDateBar(); if (activeTab === 'today') renderToday();
-        });
-        $('todayBtn').addEventListener('click', () => {
-          currentDateKey = getTodayKey(); renderDateBar(); if (activeTab === 'today') renderToday();
-        });
-
+        // Bottom Nav
         document.querySelectorAll('.nav-btn').forEach((b) => {
           b.addEventListener('click', () => switchTab(b.dataset.tab));
         });
-        document.querySelectorAll('.subtab').forEach((b) => {
-          b.addEventListener('click', () => switchSubTab(b.dataset.sub));
-        });
-        document.querySelectorAll('[data-quick-scan]').forEach((b) => {
+
+        // Date Nav
+        $('prevDateBtn').addEventListener('click', () => { selectedDate = shiftDate(selectedDate, -1); renderToday(); });
+        $('nextDateBtn').addEventListener('click', () => { selectedDate = shiftDate(selectedDate, 1); renderToday(); });
+        $('dateLabel').addEventListener('click', () => { selectedDate = getTodayStr(); renderToday(); });
+
+        // Quick Actions (Dashboard)
+        document.querySelectorAll('[data-quick]').forEach((b) => {
           b.addEventListener('click', () => {
             switchTab('scan');
-            const m = b.dataset.quickScan;
-            if (m === 'barcode') switchSubTab('barcode');
-            else {
-              switchSubTab('ai');
-              if (m === 'ai-text') $('aiTextInput').focus();
-            }
-          });
-        });
-        document.querySelectorAll('[data-water]').forEach((b) => {
-          b.addEventListener('click', () => {
-            const log = ensureDay(currentDateKey);
-            log.water = Math.max(0, (log.water || 0) + Number(b.dataset.water));
-            saveState(true); renderToday();
+            const m = b.dataset.quick;
+            if (m === 'camera') $('foodCameraInput').click();
+            else if (m === 'gallery') $('foodGalleryInput').click();
+            else if (m === 'barcode') $('barcodeCard').scrollIntoView({ behavior: 'smooth' });
+            else if (m === 'text') $('foodTextInput').focus();
           });
         });
 
-        // Delegated clicks for Presets & Meals
-        $('presetsRow').addEventListener('click', (e) => {
-          const delBtn = e.target.closest('[data-del-preset]');
-          if (delBtn) {
-            state.presets = state.presets.filter((p) => p.id !== delBtn.dataset.delPreset);
+        // Presets & Log Delegation
+        $('presetList').addEventListener('click', (e) => {
+          const del = e.target.closest('[data-del-preset]');
+          if (del) {
+            state.presets = state.presets.filter((p) => p.id !== del.dataset.delPreset);
             saveState(true); renderToday(); showToast('ลบเมนูประจำแล้ว'); return;
           }
-          const logBtn = e.target.closest('[data-log-preset]');
-          if (logBtn) {
-            const p = state.presets.find((x) => x.id === logBtn.dataset.logPreset);
-            if (!p) return;
-            ensureDay(currentDateKey).items.push({
-              id: 'm_' + Date.now(), meal: getAutoMeal(), name: p.name,
-              calories: p.calories, protein: p.protein, carbs: p.carbs, fat: p.fat
-            });
-            saveState(true); renderToday(); showToast('เพิ่ม "' + p.name + '" แล้ว! ⚡');
+          const add = e.target.closest('[data-add-preset]');
+          if (add) {
+            const found = state.presets.find((p) => p.id === add.dataset.addPreset);
+            if (found) { addFoodLog(found); showToast('เพิ่ม ' + found.name + ' แล้ว!'); }
           }
         });
 
-        $('mealsList').addEventListener('click', (e) => {
-          const del = e.target.closest('[data-del-meal]');
+        $('foodLogList').addEventListener('click', (e) => {
+          const del = e.target.closest('[data-del-log]');
           if (!del) return;
-          const day = ensureDay(currentDateKey);
-          day.items = day.items.filter((i) => i.id !== del.dataset.delMeal);
-          saveState(true); renderToday(); showToast('ลบรายการแล้ว');
+          const day = getDayLog(selectedDate);
+          day.items = day.items.filter((it) => it.id !== del.dataset.delLog);
+          saveState(true); renderToday(); showToast('ลบรายการอาหารแล้ว');
         });
 
-        $('openAddPresetBtn').addEventListener('click', () => {
+        // Water Buttons
+        document.querySelectorAll('[data-water]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const day = getDayLog(selectedDate);
+            day.water = Math.max(0, day.water + Number(b.dataset.water));
+            saveState(false); renderToday();
+          });
+        });
+
+        // Copy Summary
+        $('copySummaryBtn').addEventListener('click', () => {
+          const day = getDayLog(selectedDate);
+          const t = state.targets;
+          let cal = 0, pro = 0, carb = 0, fat = 0;
+          const lines = day.items.map((it, i) => {
+            cal += it.calories; pro += it.protein; carb += it.carbs; fat += it.fat;
+            return (i + 1) + '. ' + it.name + ' (' + it.calories + ' kcal | P:' + it.protein + 'g C:' + it.carbs + 'g F:' + it.fat + 'g)';
+          });
+          const summary =
+            'สรุปโภชนาการ MacroScan Pro (' + formatThaiDate(selectedDate) + ')\n' +
+            'รวม: ' + cal + '/' + t.calories + ' kcal | โปรตีน ' + pro + '/' + t.protein + 'g | คาร์บ ' + carb + '/' + t.carbs + 'g | ไขมัน ' + fat + '/' + t.fat + 'g\n' +
+            'น้ำดื่ม: ' + day.water + '/' + t.water + ' ml\n' +
+            'รายการอาหาร:\n' + (lines.length ? lines.join('\n') : '- ยังไม่มีรายการ -') +
+            '\n\nช่วยวิเคราะห์จุดเด่นและแนะนำมื้อถัดไปให้หน่อยครับ';
+          if (copyText(summary)) showToast('คัดลอกสรุปวันนี้แล้ว! 📋');
+        });
+
+        // Preset Modal
+        const closePresetModal = () => $('presetModal').classList.add('hidden');
+        $('openPresetModalBtn').addEventListener('click', () => {
           $('pmName').value = ''; $('pmCal').value = ''; $('pmPro').value = ''; $('pmCarb').value = ''; $('pmFat').value = '';
           $('presetModal').classList.remove('hidden');
         });
-        $('closePresetModalBtn').addEventListener('click', () => $('presetModal').classList.add('hidden'));
+        $('closePresetModalBtn').addEventListener('click', closePresetModal);
+        $('cancelPresetBtn').addEventListener('click', closePresetModal);
         $('savePresetBtn').addEventListener('click', () => {
           const name = $('pmName').value.trim();
-          if (!name) { showToast('กรุณากรอกชื่อเมนู'); return; }
-          state.presets.unshift({
-            id: 'p_' + Date.now(), name,
-            calories: Math.max(0, Number($('pmCal').value) || 0),
-            protein: Math.max(0, Number($('pmPro').value) || 0),
-            carbs: Math.max(0, Number($('pmCarb').value) || 0),
-            fat: Math.max(0, Number($('pmFat').value) || 0)
+          if (!name) { showToast('กรุณาใส่ชื่อเมนู'); return; }
+          state.presets.push({
+            id: 'p_' + Date.now(),
+            name: name,
+            calories: Number($('pmCal').value) || 0,
+            protein: Number($('pmPro').value) || 0,
+            carbs: Number($('pmCarb').value) || 0,
+            fat: Number($('pmFat').value) || 0
           });
-          saveState(true); $('presetModal').classList.add('hidden'); renderToday(); showToast('เพิ่มเมนูประจำแล้ว ⭐');
+          saveState(true); renderToday(); closePresetModal(); showToast('เพิ่มเมนูประจำแล้ว! ⚡');
         });
 
-        $('copySummaryBtn').addEventListener('click', () => {
-          const t = getDayTotals(currentDateKey), g = state.targets, day = ensureDay(currentDateKey);
-          const lines = [
-            '🥗 สรุปโภชนาการ: ' + formatThaiDate(currentDateKey),
-            '🔥 แคลอรี: ' + Math.round(t.calories) + ' / ' + g.calories + ' kcal',
-            '🥩 โปรตีน: ' + round1(t.protein) + ' / ' + g.protein + 'g | 🍚 คาร์บ: ' + round1(t.carbs) + 'g | 🥑 ไขมัน: ' + round1(t.fat) + 'g',
-            '💧 น้ำดื่ม: ' + t.water + ' / ' + g.water + ' ml',
-            '--------------------'
-          ];
-          MEALS.forEach((m) => {
-            const list = day.items.filter((i) => i.meal === m);
-            if (list.length) {
-              lines.push('[มื้อ' + m + ']');
-              list.forEach((it) => lines.push('- ' + it.name + ' (' + Math.round(it.calories) + ' kcal, P:' + round1(it.protein) + 'g)'));
-            }
-          });
-          lines.push('--------------------\nช่วยวิเคราะห์โภชนาการวันนี้ให้หน่อยครับ');
-          copyText(lines.join('\n'));
-          showToast('คัดลอกสรุปส่งให้ Gemini แล้ว! 📋');
-        });
+        // TAB 2: Separate Camera & Gallery for Food AI
+        $('foodCameraBtn').addEventListener('click', () => $('foodCameraInput').click());
+        $('foodGalleryBtn').addEventListener('click', () => $('foodGalleryInput').click());
 
-        // AI Scan Events
-        $('aiImageInput').addEventListener('change', async (e) => {
-          const f = e.target.files[0]; if (!f) return;
+        const handleFoodFile = async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
           try {
-            const { url, base64 } = await compressImage(f, 1024);
-            aiBase64 = base64;
-            $('aiImgPreview').src = url;
-            $('aiImgPreview').classList.remove('hidden');
-            $('aiImgPlaceholder').classList.add('hidden');
+            const { dataUrl, base64 } = await compressImage(file, 1024);
+            foodImageBase64 = base64;
+            $('foodImgPreview').src = dataUrl;
+            $('foodPreviewWrap').classList.remove('hidden');
+            $('foodImgHint').classList.add('hidden');
           } catch (err) { showToast(err.message); }
+          e.target.value = '';
+        };
+        $('foodCameraInput').addEventListener('change', handleFoodFile);
+        $('foodGalleryInput').addEventListener('change', handleFoodFile);
+
+        $('foodRemoveImgBtn').addEventListener('click', () => {
+          foodImageBase64 = '';
+          $('foodImgPreview').src = '';
+          $('foodPreviewWrap').classList.add('hidden');
+          $('foodImgHint').classList.remove('hidden');
         });
 
-        $('runAiBtn').addEventListener('click', async () => {
-          const txt = $('aiTextInput').value.trim();
-          if (!aiBase64 && !txt) { showToast('กรุณาเลือกรูปอาหารหรือพิมพ์ชื่อเมนูครับ'); return; }
-          const btn = $('runAiBtn');
-          btn.disabled = true; btn.textContent = '⏳ กำลังวิเคราะห์...';
+        $('analyzeAiBtn').addEventListener('click', async () => {
+          const note = $('foodTextInput').value.trim();
+          if (!foodImageBase64 && !note) { showToast('กรุณาถ่ายรูป เลือกรูป หรือพิมพ์ชื่อเมนูก่อนครับ'); return; }
+          const btn = $('analyzeAiBtn');
+          btn.disabled = true; btn.textContent = 'กำลังวิเคราะห์ด้วย Gemini AI...';
           try {
-            const prompt = 'คุณคือนักโภชนาการไทย วิเคราะห์อาหารนี้' + (txt ? (' รายละเอียด: "' + txt + '"') : '') +
-              ' ตอบเป็น JSON เท่านั้น: {"name":"ชื่อเมนูภาษาไทย","calories":ตัวเลข,"protein":ตัวเลข,"carbs":ตัวเลข,"fat":ตัวเลข,"note":"คำอธิบายสั้นๆ ภาษาไทย"}';
+            const prompt = 'คุณคือนักโภชนาการ วิเคราะห์อาหารต่อไปนี้และประมาณค่าสารอาหารอย่างแม่นยำ ตอบกลับเป็น JSON เท่านั้น: {"name":"ชื่อเมนูภาษาไทย","calories":ตัวเลข,"protein":ตัวเลข,"carbs":ตัวเลข,"fat":ตัวเลข,"note":"คำอธิบายสั้นๆ 1 ประโยค"}' + (note ? '\nรายละเอียดเพิ่มเติม: ' + note : '');
             const parts = [{ text: prompt }];
-            if (aiBase64) parts.push({ inlineData: { mimeType: 'image/jpeg', data: aiBase64 } });
+            if (foodImageBase64) parts.push({ inlineData: { mimeType: 'image/jpeg', data: foodImageBase64 } });
             const res = await callGemini(parts, true);
-            showResult(res, 'AI');
+            showAiResult(res);
+            showToast('วิเคราะห์เสร็จแล้ว! ✨');
           } catch (err) {
-            if (err.message !== 'NO_KEY') showToast(err.message);
+            if (err.message !== 'NO_KEY') showToast('ผิดพลาด: ' + err.message);
           } finally {
             btn.disabled = false; btn.textContent = '✨ วิเคราะห์ด้วย Gemini AI';
           }
         });
 
-        $('runDemoBtn').addEventListener('click', () => {
-          showResult({
-            name: 'กะเพราอกไก่ผัดน้ำ + ข้าวสวย 1 ทัพพี + ไข่ดาวน้ำ',
-            calories: 415, protein: 42, carbs: 40, fat: 9,
-            note: 'โหมด Demo: อกไก่ลอกหนัง ~150g ผัดน้ำ + ข้าวสวย 1 ทัพพี + ไข่ดาวน้ำ'
-          }, 'AI');
-          showToast('โหลดตัวอย่างโหมด Demo แล้ว 🧪');
+        $('demoAiBtn').addEventListener('click', () => {
+          showAiResult({
+            name: 'ข้าวกะเพราอกไก่ผัดน้ำ + ไข่ต้ม 1 ฟอง (Demo)',
+            calories: 490, protein: 44, carbs: 50, fat: 12,
+            note: 'โหมดทดลอง: อกไก่ ~150g ข้าว 1 ทัพพีครึ่ง ไข่ต้ม 1 ฟอง'
+          });
+          showToast('แสดงผลโหมด Demo แล้ว 🧪');
         });
 
-        // Barcode Events
-        $('camToggleBtn').addEventListener('click', async () => {
-          if (camRunning) { await stopCamera(); return; }
-          if (typeof Html5Qrcode === 'undefined') { showToast('กำลังโหลดตัวสแกน ลองใหม่ใน 2 วินาที'); return; }
+        $('closeAiResultBtn').addEventListener('click', () => $('aiResultPanel').classList.add('hidden'));
+        $('saveResultLogBtn').addEventListener('click', () => {
+          addFoodLog({
+            name: $('resName').value.trim() || 'เมนูอาหาร',
+            calories: $('resCal').value, protein: $('resPro').value,
+            carbs: $('resCarb').value, fat: $('resFat').value
+          });
+          $('aiResultPanel').classList.add('hidden');
+          showToast('บันทึกลงวันนี้แล้ว! ✅');
+          switchTab('today');
+        });
+        $('saveResultPresetBtn').addEventListener('click', () => {
+          state.presets.push({
+            id: 'p_' + Date.now(),
+            name: $('resName').value.trim() || 'เมนูประจำ',
+            calories: Number($('resCal').value) || 0,
+            protein: Number($('resPro').value) || 0,
+            carbs: Number($('resCarb').value) || 0,
+            fat: Number($('resFat').value) || 0
+          });
+          saveState(true);
+          showToast('บันทึกเป็นเมนูประจำแล้ว! ⚡');
+        });
+
+        // TAB 2: Barcode & Separate Camera/Gallery for Label Reader
+        $('barcodeSearchBtn').addEventListener('click', () => lookupBarcode($('barcodeInput').value));
+        $('startBarcodeCamBtn').addEventListener('click', async () => {
+          if (typeof Html5Qrcode === 'undefined') {
+            showToast('โหลดโมดูลกล้องไม่สำเร็จ กรุณาพิมพ์เลขบาร์โค้ดแทน');
+            return;
+          }
           $('barcodeCamWrap').classList.remove('hidden');
-          $('camToggleBtn').textContent = '⏹️ ปิดกล้อง';
-          $('camToggleBtn').className = 'btn btn-sm btn-rose';
+          $('stopBarcodeCamBtn').classList.remove('hidden');
           try {
-            qrScanner = new Html5Qrcode('barcodeReader');
-            await qrScanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 120 } }, (code) => {
-              $('barcodeInput').value = code;
-              stopCamera();
-              lookupBarcode(code);
-            }, () => {});
-            camRunning = true;
+            html5Qr = new Html5Qrcode('barcodeReader');
+            await html5Qr.start(
+              { facingMode: 'environment' },
+              { fps: 10, qrbox: { width: 240, height: 110 } },
+              (decodedText) => {
+                $('barcodeInput').value = decodedText;
+                stopBarcodeCamera();
+                lookupBarcode(decodedText);
+              }
+            );
           } catch (err) {
-            showToast('เปิดกล้องไม่สำเร็จ กรุณาอนุญาตสิทธิ์กล้องหรือพิมพ์เลขแทน');
-            await stopCamera();
+            stopBarcodeCamera();
+            showToast('เปิดกล้องไม่สำเร็จ กรุณาอนุญาตสิทธิ์กล้องหรือพิมพ์เลขบาร์โค้ดแทน');
           }
         });
+        $('stopBarcodeCamBtn').addEventListener('click', stopBarcodeCamera);
 
-        $('barcodeSearchBtn').addEventListener('click', () => lookupBarcode($('barcodeInput').value));
+        $('labelCameraBtn').addEventListener('click', () => $('labelCameraInput').click());
+        $('labelGalleryBtn').addEventListener('click', () => $('labelGalleryInput').click());
 
-        $('labelImageInput').addEventListener('change', async (e) => {
-          const f = e.target.files[0]; if (!f) return;
+        const handleLabelFile = async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
           showToast('กำลังให้ Gemini AI อ่านฉลาก...');
           try {
-            const { base64 } = await compressImage(f, 1024);
+            const { base64 } = await compressImage(file, 1024);
             const prompt = 'อ่านฉลากโภชนาการจากรูปนี้ ดึงค่าต่อ 1 หน่วยบริโภค ตอบเป็น JSON เท่านั้น: {"name":"ชื่อสินค้าภาษาไทย","calories":ตัวเลข,"protein":ตัวเลข,"carbs":ตัวเลข,"fat":ตัวเลข,"note":"หน่วยบริโภคจากฉลาก"}';
             const res = await callGemini([{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: base64 } }], true);
             if (pendingBarcode) {
               state.barcodeDb[pendingBarcode] = {
                 name: res.name || ('สินค้า ' + pendingBarcode),
-                calories: Number(res.calories) || 0, protein: Number(res.protein) || 0,
-                carbs: Number(res.carbs) || 0, fat: Number(res.fat) || 0
+                calories: Math.round(Number(res.calories) || 0),
+                protein: Math.round(Number(res.protein) || 0),
+                carbs: Math.round(Number(res.carbs) || 0),
+                fat: Math.round(Number(res.fat) || 0)
               };
               saveState(true);
             }
-            $('labelFallback').classList.add('hidden');
-            showResult(res, 'Barcode');
+            $('labelFallbackBox').classList.add('hidden');
+            showAiResult(res);
             showToast('อ่านฉลากสำเร็จ & จำบาร์โค้ดไว้แล้ว! 🔥');
           } catch (err) {
-            if (err.message !== 'NO_KEY') showToast(err.message);
+            if (err.message !== 'NO_KEY') showToast('ผิดพลาด: ' + err.message);
           }
           e.target.value = '';
-        });
+        };
+        $('labelCameraInput').addEventListener('change', handleLabelFile);
+        $('labelGalleryInput').addEventListener('change', handleLabelFile);
 
-        // Result Editor & Manual Save
-        $('resMult').addEventListener('input', () => {
-          if (!baseResult) return;
-          const m = Math.max(0.1, Number($('resMult').value) || 1);
-          $('resCal').value = Math.round(baseResult.calories * m);
-          $('resPro').value = round1(baseResult.protein * m);
-          $('resCarb').value = round1(baseResult.carbs * m);
-          $('resFat').value = round1(baseResult.fat * m);
-        });
-
-        $('saveResultBtn').addEventListener('click', () => {
-          const name = $('resName').value.trim();
-          if (!name) { showToast('กรุณากรอกชื่ออาหาร'); return; }
-          const item = {
-            id: 'm_' + Date.now(), meal: $('resMeal').value, name,
-            calories: Math.max(0, Number($('resCal').value) || 0),
-            protein: Math.max(0, Number($('resPro').value) || 0),
-            carbs: Math.max(0, Number($('resCarb').value) || 0),
-            fat: Math.max(0, Number($('resFat').value) || 0),
-            source: resultSource
-          };
-          ensureDay(currentDateKey).items.push(item);
-          if ($('resAlsoPreset').checked) {
-            state.presets.unshift({ id: 'p_' + Date.now(), name: item.name, calories: item.calories, protein: item.protein, carbs: item.carbs, fat: item.fat });
-          }
-          saveState(true);
-          $('resultCard').classList.add('hidden');
-          showToast('บันทึกมื้ออาหารแล้ว ✓');
-          switchTab('today');
-        });
-
-        $('saveManualBtn').addEventListener('click', () => {
-          const name = $('manName').value.trim();
-          if (!name) { showToast('กรุณากรอกชื่ออาหาร'); return; }
-          ensureDay(currentDateKey).items.push({
-            id: 'm_' + Date.now(), meal: $('manMeal').value, name,
-            calories: Math.max(0, Number($('manCal').value) || 0),
-            protein: Math.max(0, Number($('manPro').value) || 0),
-            carbs: Math.max(0, Number($('manCarb').value) || 0),
-            fat: Math.max(0, Number($('manFat').value) || 0)
-          });
-          saveState(true);
-          $('manName').value = ''; $('manCal').value = ''; $('manPro').value = ''; $('manCarb').value = ''; $('manFat').value = '';
-          showToast('บันทึกมื้ออาหารแล้ว ✓');
-          switchTab('today');
-        });
-
-        // Stats & TDEE
-        $('chartCalBtn').addEventListener('click', () => {
-          chartMetric = 'calories';
-          $('chartCalBtn').className = 'btn btn-sm btn-sky'; $('chartProBtn').className = 'btn btn-sm btn-sec';
-          renderStats();
-        });
-        $('chartProBtn').addEventListener('click', () => {
-          chartMetric = 'protein';
-          $('chartCalBtn').className = 'btn btn-sm btn-sec'; $('chartProBtn').className = 'btn btn-sm btn-em';
-          renderStats();
-        });
-        ['tGender', 'tAge', 'tHeight', 'tWeight', 'tAct', 'tGoal', 'tProKg'].forEach((id) => {
+        // TAB 3: Stats & TDEE
+        $('chartCalBtn').addEventListener('click', () => { chartMode = 'calories'; renderStats(); });
+        $('chartProBtn').addEventListener('click', () => { chartMode = 'protein'; renderStats(); });
+        ['tGender', 'tAge', 'tHeight', 'tWeight', 'tActivity', 'tGoal', 'tProKg'].forEach((id) => {
           $(id).addEventListener('input', calcTDEE);
           $(id).addEventListener('change', calcTDEE);
         });
         $('applyTdeeBtn').addEventListener('click', () => {
+          calcTDEE();
           state.targets.calories = Number($('outCal').textContent.replace(/,/g, '')) || 2200;
-          state.targets.protein = Number($('outP').textContent) || 165;
-          state.targets.carbs = Number($('outC').textContent) || 240;
-          state.targets.fat = Number($('outF').textContent) || 65;
+          state.targets.protein = Number($('outPro').textContent) || 165;
+          state.targets.carbs = Number($('outCarb').textContent) || 240;
+          state.targets.fat = Number($('outFat').textContent) || 65;
           saveState(true);
-          showToast('ตั้งเป้าหมายรายวันใหม่แล้ว! 🎯');
+          showToast('ตั้งเป้าหมายรายวันเรียบร้อย! 🎯');
           switchTab('today');
         });
 
-        // Settings: Gemini
-        $('toggleEyeBtn').addEventListener('click', () => {
-          const inp = $('apiKeyInput');
+        // TAB 4: Settings (Gemini)
+        $('toggleKeyEyeBtn').addEventListener('click', () => {
+          const inp = $('geminiKeyInput');
           inp.type = inp.type === 'password' ? 'text' : 'password';
         });
-        const saveKeyFn = () => {
-          geminiCfg.apiKey = $('apiKeyInput').value.trim();
-          geminiCfg.model = $('modelSelect').value;
-          try { localStorage.setItem(GEMINI_KEY, JSON.stringify(geminiCfg)); } catch (e) {}
+        $('saveGeminiBtn').addEventListener('click', () => {
+          geminiCfg.apiKey = $('geminiKeyInput').value.trim();
+          geminiCfg.model = $('geminiModelSelect').value;
+          safeSetLS(GEMINI_KEY, JSON.stringify(geminiCfg));
           renderSettings();
-        };
-        $('saveKeyBtn').addEventListener('click', () => { saveKeyFn(); showToast('บันทึก Gemini API Key แล้ว ✓'); });
-
-        $('testKeyBtn').addEventListener('click', async () => {
-          saveKeyFn();
-          if (!geminiCfg.apiKey) { showToast('กรุณาวาง API Key ก่อน'); return; }
-          const btn = $('testKeyBtn');
-          btn.disabled = true; btn.textContent = 'กำลังทดสอบ...';
-          setGeminiStatus('', false);
+          showToast('บันทึก Gemini API Key แล้ว ✓');
+        });
+        $('testGeminiBtn').addEventListener('click', async () => {
+          geminiCfg.apiKey = $('geminiKeyInput').value.trim();
+          geminiCfg.model = $('geminiModelSelect').value;
+          safeSetLS(GEMINI_KEY, JSON.stringify(geminiCfg));
+          renderSettings();
+          const box = $('geminiStatusBox');
+          box.className = 'status-box'; box.textContent = 'กำลังทดสอบการเชื่อมต่อ...';
+          box.classList.remove('hidden');
           try {
-            await callGemini([{ text: 'ตอบว่า OK' }], false);
-            const m = 'เชื่อมต่อสำเร็จ! (' + geminiCfg.model + ') 🟢';
-            setGeminiStatus('✓ ' + m, false);
-            showToast(m);
+            await callGemini([{ text: 'Reply with OK only' }], false);
+            box.className = 'status-box ok';
+            box.textContent = '✓ เชื่อมต่อสำเร็จ! (' + geminiCfg.model + ') 🟢';
+            showToast('เชื่อมต่อ Gemini สำเร็จ! 🟢');
           } catch (err) {
-            if (err.message !== 'NO_KEY') {
-              setGeminiStatus('✕ ' + err.message, true);
-              showToast(err.message);
-            }
-          } finally {
-            btn.disabled = false; btn.textContent = 'ทดสอบการเชื่อมต่อ';
+            box.className = 'status-box err';
+            box.textContent = '✕ เชื่อมต่อไม่สำเร็จ: ' + err.message;
           }
         });
-
         $('listModelsBtn').addEventListener('click', async () => {
-          saveKeyFn();
-          if (!geminiCfg.apiKey) { showToast('กรุณาวาง API Key ก่อน'); return; }
-          const btn = $('listModelsBtn');
-          btn.disabled = true; btn.textContent = 'กำลังตรวจสอบ...';
-          setGeminiStatus('', false);
+          const key = $('geminiKeyInput').value.trim();
+          if (!key) { showToast('กรุณาวาง API Key ก่อนครับ'); return; }
+          const box = $('geminiStatusBox');
+          box.className = 'status-box'; box.textContent = 'กำลังดึงรายชื่อโมเดลที่ใช้ได้...';
+          box.classList.remove('hidden');
           try {
             const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
-              method: 'GET',
-              headers: { 'X-goog-api-key': geminiCfg.apiKey }
+              headers: { 'X-goog-api-key': key }
             });
-            if (!res.ok) {
-              let detail = '';
-              try { detail = (await res.json())?.error?.message || ''; } catch (e) {}
-              throw new Error('HTTP ' + res.status + (detail ? (': ' + detail) : ''));
-            }
-            const data = await res.json();
-            const list = (data.models || [])
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + ((data.error && data.error.message) || res.statusText));
+            const models = (data.models || [])
               .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-              .map((m) => m.name.replace(/^models\//, ''));
-            if (!list.length) throw new Error('ไม่พบโมเดลที่รองรับ generateContent');
-
-            const sel = $('modelSelect');
+              .map((m) => m.name.replace(/^models\//, ''))
+              .filter((n) => n.includes('gemini'));
+            if (!models.length) throw new Error('ไม่พบโมเดลที่รองรับ generateContent');
+            const sel = $('geminiModelSelect');
             const cur = sel.value;
-            sel.innerHTML = list.map((name) => '<option value="' + esc(name) + '">' + esc(name) + '</option>').join('');
-            if (list.includes(cur)) sel.value = cur;
-            else if (list.includes('gemini-flash-latest')) sel.value = 'gemini-flash-latest';
-            saveKeyFn();
-            setGeminiStatus('✓ พบ ' + list.length + ' รุ่น — เลือกใช้ ' + sel.value, false);
-            showToast('โหลดรายชื่อโมเดลสำเร็จ (' + list.length + ' รุ่น)');
+            sel.innerHTML = '';
+            const preferred = ['gemini-flash-latest'].concat(models.filter((m) => m !== 'gemini-flash-latest'));
+            preferred.forEach((m) => {
+              const opt = document.createElement('option');
+              opt.value = m; opt.textContent = m;
+              sel.appendChild(opt);
+            });
+            sel.value = preferred.includes(cur) ? cur : preferred[0];
+            box.className = 'status-box ok';
+            box.textContent = '✓ พบ ' + models.length + ' โมเดลที่ใช้งานได้ (อัปเดตในรายการเลือกแล้ว)';
           } catch (err) {
-            setGeminiStatus('✕ ' + err.message, true);
-            showToast(err.message);
-          } finally {
-            btn.disabled = false; btn.textContent = '🔍 ตรวจสอบรุ่นที่ใช้ได้';
+            box.className = 'status-box err';
+            box.textContent = '✕ ดึงรายชื่อโมเดลไม่สำเร็จ: ' + err.message;
           }
         });
 
-        // Settings: Targets
-        $('saveTargetBtn').addEventListener('click', () => {
-          state.targets.calories = Math.max(800, Number($('setCal').value) || 2200);
-          state.targets.protein = Math.max(20, Number($('setPro').value) || 165);
-          state.targets.carbs = Math.max(20, Number($('setCarb').value) || 240);
-          state.targets.fat = Math.max(15, Number($('setFat').value) || 65);
-          state.targets.water = Math.max(500, Number($('setWater').value) || 3000);
+        // TAB 4: Targets
+        $('saveTargetsBtn').addEventListener('click', () => {
+          state.targets = {
+            calories: Number($('setCal').value) || 2200,
+            protein: Number($('setPro').value) || 165,
+            carbs: Number($('setCarb').value) || 240,
+            fat: Number($('setFat').value) || 65,
+            water: Number($('setWater').value) || 3000
+          };
           saveState(true);
-          showToast('บันทึกเป้าหมายรายวันแล้ว ✓');
+          showToast('บันทึกเป้าหมายรายวันแล้ว! 🎯');
         });
 
-        // Settings: Firebase
-        $('fbConnectBtn').addEventListener('click', () => connectFirebase(true));
-        $('fbDisconnectBtn').addEventListener('click', () => {
+        // TAB 4: Firebase
+        $('connectFbBtn').addEventListener('click', () => connectFirebase(true));
+        $('disconnectFbBtn').addEventListener('click', () => {
           if (fbSource) { try { fbSource.close(); } catch (e) {} fbSource = null; }
-          clearInterval(fbPollTimer);
-          fbOnline = false; fbCfg = { url: '', secretKey: '' };
-          try { localStorage.setItem(FB_KEY, JSON.stringify(fbCfg)); } catch (e) {}
-          renderSettings(); setSyncUI('offline', 'ยกเลิกการเชื่อมต่อแล้ว'); showToast('ยกเลิกการเชื่อมต่อแล้ว');
+          fbCfg = { url: '', secretKey: '' };
+          safeSetLS(FB_KEY, JSON.stringify(fbCfg));
+          renderSettings();
+          setSyncUI('offline', 'ยกเลิกการเชื่อมต่อแล้ว (บันทึกในเครื่อง)');
+          showToast('ยกเลิกการเชื่อมต่อ Firebase แล้ว');
         });
-        $('fbCopyLinkBtn').addEventListener('click', () => {
-          const u = cleanDbUrl($('fbUrlInput').value || fbCfg.url);
-          const k = cleanSecret($('fbKeyInput').value || fbCfg.secretKey);
-          if (!u || !k) { showToast('กรุณากรอก Database URL และรหัสซิงก์ก่อน'); return; }
-          const payload = { url: u, key: k };
-          if ($('attachKeyChk').checked && geminiCfg.apiKey) {
-            payload.gKey = geminiCfg.apiKey; payload.gModel = geminiCfg.model;
+        $('copySyncLinkBtn').addEventListener('click', () => {
+          const url = $('fbUrlInput').value.trim().replace(/\/+$/, '');
+          const secretKey = $('fbSecretInput').value.trim();
+          if (!url || secretKey.length < 8) {
+            showToast('กรุณากรอก Database URL และรหัสซิงก์อย่างน้อย 8 ตัวอักษรก่อนครับ');
+            return;
           }
-          const link = window.location.origin + window.location.pathname + '#sync=' + btoa(encodeURIComponent(JSON.stringify(payload)));
-          copyText(link);
-          showToast('คัดลอกลิงก์ซิงก์ด่วนแล้ว! ส่งเข้ามือถือได้เลย 📱');
+          const payload = { url: url, secretKey: secretKey };
+          if ($('includeKeyInLink').checked && geminiCfg.apiKey) {
+            payload.apiKey = geminiCfg.apiKey;
+            payload.model = geminiCfg.model;
+          }
+          const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+          const link = window.location.origin + window.location.pathname + '#sync=' + b64;
+          if (copyText(link)) showToast('คัดลอกลิงก์ซิงก์ด่วนสำหรับมือถือแล้ว! 📱');
         });
+
         $('toggleRulesBtn').addEventListener('click', () => {
-          const b = $('rulesBody');
-          b.classList.toggle('hidden');
-          $('rulesArrow').textContent = b.classList.contains('hidden') ? '▼' : '▲';
+          const el = $('rulesContent');
+          const hidden = el.classList.toggle('hidden');
+          $('rulesArrow').textContent = hidden ? '▼' : '▲';
         });
         $('copyRulesBtn').addEventListener('click', () => {
-          copyText(getRulesJson()); showToast('คัดลอก Rules JSON แล้ว 🔒');
-        });
-
-        // Backup / Restore
-        $('exportJsonBtn').addEventListener('click', () => {
-          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-          const u = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = u; a.download = 'macroscan_backup_' + getTodayKey() + '.json'; a.click();
-          URL.revokeObjectURL(u);
-          showToast('ส่งออกไฟล์ JSON แล้ว');
-        });
-        $('importJsonInput').addEventListener('change', (e) => {
-          const f = e.target.files[0]; if (!f) return;
-          const r = new FileReader();
-          r.onload = (ev) => {
-            try {
-              const d = JSON.parse(ev.target.result);
-              if (d.targets) state.targets = Object.assign({}, state.targets, d.targets);
-              if (Array.isArray(d.presets)) state.presets = d.presets;
-              if (d.barcodeDb) state.barcodeDb = d.barcodeDb;
-              if (d.logs) state.logs = d.logs;
-              saveState(true); renderToday(); renderSettings(); showToast('นำเข้าข้อมูลสำเร็จ ✓');
-            } catch (err) { showToast('ไฟล์ JSON ไม่ถูกต้อง'); }
-          };
-          r.readAsText(f); e.target.value = '';
-        });
-        $('resetDataBtn').addEventListener('click', () => {
-          openConfirm('รีเซ็ตข้อมูลทั้งหมด?', 'บันทึกอาหาร เมนูประจำ และการตั้งค่าทั้งหมดในเครื่องนี้จะถูกลบ', () => {
-            localStorage.removeItem(STORE_KEY);
-            localStorage.removeItem(GEMINI_KEY);
-            localStorage.removeItem(FB_KEY);
-            location.reload();
-          });
-        });
-
-        // Confirm Modal
-        $('confirmCancelBtn').addEventListener('click', () => $('confirmModal').classList.add('hidden'));
-        $('confirmOkBtn').addEventListener('click', () => {
-          $('confirmModal').classList.add('hidden');
-          if (typeof onConfirmOk === 'function') onConfirmOk();
-          onConfirmOk = null;
+          if (copyText(getRulesJson())) showToast('คัดลอก Rules JSON แล้ว! 📋');
         });
       }
 
       // ==================== INIT ====================
       window.addEventListener('DOMContentLoaded', () => {
-        try {
-          loadLocal();
-          const hasHash = checkHashSync();
-          bindEvents();
-          renderDateBar();
-          renderToday();
-          renderSettings();
-          if (fbCfg.url && fbCfg.secretKey) {
-            connectFirebase(hasHash);
-          }
-        } catch (err) {
-          console.error('Init error:', err);
-          showToast('เกิดข้อผิดพลาดตอนเริ่มแอป: ' + err.message);
-        }
+        loadLocal();
+        const imported = checkHashSync();
+        bindEvents();
+        renderToday();
+        renderSettings();
+        if (fbCfg.url && fbCfg.secretKey) connectFirebase(imported);
       });
     })();
   </script>
